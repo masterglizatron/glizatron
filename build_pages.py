@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:  # weekend best-bets page (best-bets.html)
+    import weekend
+except Exception:
+    weekend = None
+
 try:  # team odds pages (team/*.html)
     import teams
 except Exception:
@@ -159,6 +164,7 @@ def analyse(ev):
         prices = [round(1 + (o["price"] - 1) * (1 - c), 3) if c else o["price"] for o in outs]
         books.append(dict(key=b["key"], title=BOOK_NAMES.get(b["key"], b["title"]), prices=prices,
                           raw=[o["price"] for o in outs], commission=c, margin=sum(1 / p for p in prices) - 1,
+                          slips=[safe_url(o.get("link")) for o in outs],
                           page=safe_url(m.get("link")) or safe_url(b.get("link")) or BOOK_SITES.get(b["key"], "")))
     if not books:
         return None
@@ -236,7 +242,7 @@ def page(title, description, canonical, body, root, image=None):
     <div class="topin">
       <a class="brand" href="{root}"><span class="logo" aria-hidden="true"></span><span>{esc(SITE_NAME)}</span></a>
       <nav class="top-links" aria-label="Site">
-        <a href="{root}">Odds</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}guides/">Guides</a>
+        <a href="{root}">Odds</a><a href="{root}best-bets.html">Best bets</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}guides/">Guides</a>
         <button class="icon-btn" data-theme-toggle aria-label="Switch light or dark mode" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3Z"/></svg></button>
       </nav>
     </div>
@@ -247,7 +253,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -502,8 +508,15 @@ def main():
         except Exception as e:  # the feed must never stop the odds update
             print("feed skipped:", e)
 
+    home_card = ""
     today = (newest or NOW).date().isoformat()
     urls = [(SITE_URL, today), (f"{SITE_URL}matches.html", today)]
+    if weekend:
+        try:
+            u, home_card = weekend.build(sys.modules[__name__], OUT, by_league, newest or NOW)
+            urls.append((u, today))
+        except Exception as e:  # the best-bets page must never stop the odds update
+            print("best bets skipped:", e)
     urls += [(f"{SITE_URL}{p}", None) for p in ("offers.html", "how-odds-work.html", "about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
     if guides:
         try:
@@ -525,7 +538,7 @@ def main():
     for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "how-odds-work.html", "offers.html", "404.html"):
         p = OUT / f
         if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
-            p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL), encoding="utf-8")
+            p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL).replace("<!--BEST_BET-->", home_card), encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
     print(f"Built {total} match pages, matches.html, sitemap.xml and robots.txt in {OUT}")
 

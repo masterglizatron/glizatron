@@ -480,3 +480,36 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; color: var(--muted
 }
 .offers-soon { margin: 0; font-size: 13.5px; color: var(--muted); }
 @media (max-width: 640px) { .offers-soon { display: none; } .top-offers:has(.offers-soon:not([hidden])) { padding: 10px 14px; } .top-offers:has(.offers-soon:not([hidden])) .offers-head { margin: 0; } }
+
+/* ---------- best bets / Bet of the Weekend ---------- */
+.botw { position: relative; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--panel)) 0%, var(--panel) 60%); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-top: 4px solid var(--accent); border-radius: 14px; padding: 20px 22px; margin: 0 0 16px; }
+.botw-label { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 10px; border-radius: 99px; }
+.botw-sel { margin: 10px 0 2px; font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; }
+.botw-match { margin: 0 0 14px; color: var(--muted); }
+.botw-match a { color: var(--text); font-weight: 700; }
+.botw-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+.botw-nums > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.botw-nums small { display: block; color: var(--muted); font-size: 12px; }
+.botw-nums b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; margin: 2px 0; }
+.botw-nums > div:first-child b { color: var(--accent); }
+.botw-nums span { display: block; font-size: 12px; color: var(--muted); }
+.botw-go { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 12px; }
+.botw-go .share-btn { text-decoration: none; }
+.botw p { line-height: 1.6; margin: 0 0 8px; }
+.botw-real { background: var(--gold-bg); border-left: 3px solid var(--gold); padding: 8px 12px; border-radius: 8px; }
+.botw-small { font-size: 12px; margin: 0 !important; }
+.league-table td small a { color: var(--muted); }
+.botw-card { display: grid; gap: 3px; text-decoration: none; color: var(--text); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--panel)) 0%, var(--panel) 70%); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px 16px; margin: 0 0 14px; }
+.botw-card:hover { border-color: var(--accent); }
+.botw-card .botw-label { justify-self: start; font-size: 11px; }
+.botw-line { font-size: 17px; margin-top: 4px; }
+.botw-line .g { color: var(--accent); }
+.botw-sub { color: var(--muted); font-size: 13px; }
+.botw-more { color: var(--accent); font-weight: 700; font-size: 13px; }
+@media (max-width: 640px) {
+  .botw { padding: 16px; }
+  .botw-sel { font-size: 24px; }
+  .botw-nums { gap: 6px; }
+  .botw-nums b { font-size: 20px; }
+  .botw-nums > div { padding: 8px; }
+}
