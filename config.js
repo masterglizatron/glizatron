@@ -24,6 +24,23 @@ window.ODDS_CONFIG = {
     { key: "soccer_uefa_champs_league",  name: "Champions League", color: "#ffd84a" }
   ],
 
+  // Betting exchanges charge commission on winnings, so their prices are reduced by it
+  // before comparing. Standard UK rates; change them if the exchanges change theirs.
+  exchangeCommission: {
+    betfair_ex_uk: 0.05,   // Betfair Exchange
+    smarkets: 0.02,
+    matchbook: 0.02
+  },
+
+  // Clearer names for bookmakers whose feed name is confusing.
+  bookmakerNames: {
+    betfair_ex_uk: "Betfair Exchange",
+    betano_uk: "Betano",
+    unibet_uk: "Unibet",
+    betfred_uk: "Betfred",
+    betvictor: "BetVictor"
+  },
+
   // Paste your affiliate tracking links here once a bookmaker approves you.
   // Bookmakers with an empty link get no "Bet" button.
   affiliateLinks: {
@@ -31,13 +48,22 @@ window.ODDS_CONFIG = {
     paddypower: "",
     skybet: "",
     betfair_sb_uk: "",
+    betfair_ex_uk: "",
     ladbrokes_uk: "",
     coral: "",
-    betfred: "",
+    betfred_uk: "",
     unibet_uk: "",
     betvictor: "",
     betway: "",
     boylesports: "",
-    livescorebet: ""
+    livescorebet: "",
+    betano_uk: "",
+    sport888: "",
+    leovegas: "",
+    casumo: "",
+    grosvenor: "",
+    virginbet: "",
+    smarkets: "",
+    matchbook: ""
   }
 };

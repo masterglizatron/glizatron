@@ -18,6 +18,9 @@
   const lgTag = k => `<span class="lg">${dot(k)}${esc(LEAGUE_NAME[k])}</span>`;
   const VIEWS = [["matches", "Matches"], ["value", "Value bets"], ["dropping", "Dropping odds"], ["arbs", "Sure bets"], ["books", "Bookmakers"]];
   const DROP_MIN = 0.05;
+  const COMMISSION = CFG.exchangeCommission || {};
+  const bookName = (key, title) => (CFG.bookmakerNames || {})[key] || title;
+  const exTag = b => b.commission ? `<small class="extag" title="Betting exchange: price shown after ${pct(b.commission, 0)} commission">EX</small>` : "";
 
   const state = {
     view: "matches",
@@ -84,7 +87,7 @@
       state.leagues[CFG.leagues[i].key] = r.status === "fulfilled" ? r.value : { events: [], error: r.reason.message };
     });
     BOOKS = {};
-    for (const d of Object.values(state.leagues)) for (const ev of d.events) for (const b of ev.bookmakers || []) BOOKS[b.key] = b.title;
+    for (const d of Object.values(state.leagues)) for (const ev of d.events) for (const b of ev.bookmakers || []) BOOKS[b.key] = bookName(b.key, b.title);
     state.loading = false;
     recompute(); render();
   }
@@ -99,11 +102,33 @@
       if (!m) continue;
       const os = names.map(n => m.outcomes.find(o => o.name === n));
       if (os.some(o => !o || !(o.price > 1))) continue;
-      const prices = os.map(o => o.price);
-      books.push({ key: b.key, title: b.title, prices, opens: os.map(o => o.open_price || o.price), margin: sum(prices.map(p => 1 / p)) - 1 });
+      // Exchanges take commission from winnings: compare what you'd actually get back.
+      const c = COMMISSION[b.key] || 0;
+      const adj = p => c ? Math.round((1 + (p - 1) * (1 - c)) * 1000) / 1000 : p;
+      const prices = os.map(o => adj(o.price));
+      books.push({ key: b.key, title: bookName(b.key, b.title), prices, raw: os.map(o => o.price), commission: c,
+        opens: os.map(o => adj(o.open_price || o.price)), margin: sum(prices.map(p => 1 / p)) - 1 });
     }
     if (!books.length) return null;
-    const fair = names.map((_, i) => mean(books.map(b => 1 / b.prices[i] / (1 + b.margin))));
+    // Fair price: where a liquid exchange market exists, use its back/lay midpoint (the sharpest
+    // estimate). Otherwise fall back to the bookmakers' average with their margins removed.
+    const exFair = [];
+    for (const b of ev.bookmakers || []) {
+      if (!COMMISSION[b.key]) continue;
+      const back = (b.markets || []).find(m => m.key === "h2h"), lay = (b.markets || []).find(m => m.key === "h2h_lay");
+      if (!back || !lay) continue;
+      const mids = names.map(n => {
+        const bo = back.outcomes.find(o => o.name === n), lo = lay.outcomes.find(o => o.name === n);
+        return bo && lo && bo.price > 1 && lo.price >= bo.price && lo.price / bo.price <= 1.25 ? (bo.price + lo.price) / 2 : null;
+      });
+      if (mids.some(x => !x)) continue;
+      const p = mids.map(x => 1 / x), s = sum(p);
+      exFair.push(p.map(x => x / s));
+    }
+    const fairFromExchange = exFair.length > 0;
+    const fair = fairFromExchange
+      ? names.map((_, i) => mean(exFair.map(f => f[i])))
+      : names.map((_, i) => mean(books.map(b => 1 / b.prices[i] / (1 + b.margin))));
     const best = names.map((_, i) => {
       const price = Math.max(...books.map(b => b.prices[i]));
       const avg = mean(books.map(b => b.prices[i])), avgOpen = mean(books.map(b => b.opens[i]));
@@ -111,7 +136,7 @@
     });
     const bestMargin = sum(best.map(b => 1 / b.price)) - 1;
     const a = {
-      id: ev.id, ev, league, kickoff: new Date(ev.commence_time), names, books, best,
+      id: ev.id, ev, league, kickoff: new Date(ev.commence_time), names, books, best, fairFromExchange,
       payout: 1 / (1 + bestMargin), avgPayout: mean(books.map(b => 1 / (1 + b.margin))),
       isArb: books.length >= 2 && bestMargin < 0
     };
@@ -158,7 +183,9 @@
   const fixture = a => `${a.ev.home_team} v ${a.ev.away_team}`;
 
   const BADGE = { williamhill: "WH", paddypower: "PP", skybet: "SB", betfair_sb_uk: "BF", ladbrokes_uk: "LD", coral: "CO",
-    betfred: "FR", unibet_uk: "UB", betvictor: "BV", betway: "BW", boylesports: "BY", livescorebet: "LS" };
+    betfred: "FR", betfred_uk: "FR", unibet_uk: "UB", betvictor: "BV", betway: "BW", boylesports: "BY", livescorebet: "LS",
+    betano_uk: "BN", sport888: "88", leovegas: "LV", casumo: "CA", grosvenor: "GR", virginbet: "VB",
+    betfair_ex_uk: "BX", smarkets: "SM", matchbook: "MB" };
   function bk(key, title) {
     const h = [...key].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 360, 7);
     const caps = title.replace(/[^A-Z]/g, "");
@@ -243,22 +270,22 @@
         aria-pressed="${picked(a.id, i)}" title="Add ${esc(selName(a, i))} at ${odds(b.price)} to bet slip">
       <span class="lbl">${label}</span>
       <span class="price">${odds(b.price)}${mv(b.move)}</span>
-      <span class="by">${bk(first.key, first.title)}${b.books.length > 1 ? `<small>+${b.books.length - 1}</small>` : ""}</span>
+      <span class="by">${bk(first.key, first.title)}${exTag(first)}${b.books.length > 1 ? `<small>+${b.books.length - 1}</small>` : ""}</span>
       ${v ? `<span class="badge">+${pct(b.edge)}</span>` : ""}
     </button>`;
   }
 
   function detail(a) {
     const rows = [...a.books].sort((x, y) => x.margin - y.margin).map(b => `
-      <tr><td><span class="bkname">${bk(b.key, b.title)}${esc(b.title)}</span></td>
-      ${b.prices.map((p, i) => `<td class="${p === a.best[i].price ? "top" : ""}">${odds(p)}${p !== b.opens[i] ? `<i class="mv ${p < b.opens[i] ? "short" : "drift"}" title="Was ${odds(b.opens[i])}">${p < b.opens[i] ? "▼" : "▲"}</i>` : ""}</td>`).join("")}
+      <tr><td><span class="bkname">${bk(b.key, b.title)}${esc(b.title)}${exTag(b)}</span></td>
+      ${b.prices.map((p, i) => `<td class="${p === a.best[i].price ? "top" : ""}"${b.commission ? ` title="Shows as ${odds(b.raw[i])} on the exchange, before ${pct(b.commission, 0)} commission"` : ""}>${odds(p)}${p !== b.opens[i] ? `<i class="mv ${p < b.opens[i] ? "short" : "drift"}" title="Was ${odds(b.opens[i])}">${p < b.opens[i] ? "▼" : "▲"}</i>` : ""}</td>`).join("")}
       <td class="muted">${pct(1 / (1 + b.margin))}</td>
       <td>${affiliate(b.key) ? `<a class="go sm" href="${esc(affiliate(b.key))}" target="_blank" rel="sponsored nofollow noopener">Bet</a>` : ""}</td></tr>`).join("");
     return `<div class="detail">
       <table class="books">
         <thead><tr><th>Bookmaker</th><th>${esc(a.names[0])}</th><th>Draw</th><th>${esc(a.names[2])}</th><th>Payout</th><th></th></tr></thead>
         <tbody>${rows}
-          <tr class="fair"><td>Fair price (margins removed)</td>${a.best.map(b => `<td>${odds(1 / b.fair)}</td>`).join("")}<td>100%</td><td></td></tr>
+          <tr class="fair"><td>Fair price (${a.fairFromExchange ? "exchange midpoint" : "margins removed"})</td>${a.best.map(b => `<td>${odds(1 / b.fair)}</td>`).join("")}<td>100%</td><td></td></tr>
         </tbody>
       </table>
       <p class="note">Average bookmaker payout ${pct(a.avgPayout)}. Taking the best price on every result lifts it to <b>${pct(a.payout)}</b>.</p>
@@ -305,7 +332,7 @@
 
   function viewValue(list) {
     const items = valueItems(list);
-    const intro = `<div class="intro"><h2>Value bets</h2><p>Prices at least ${pct(CFG.valueThreshold)} above the fair price, which we work out from every bookmaker with their margins removed.
+    const intro = `<div class="intro"><h2>Value bets</h2><p>Prices at least ${pct(CFG.valueThreshold)} above the fair price. Where a betting exchange has a busy market, the fair price is the midpoint of its back and lay prices, the sharpest estimate available. Otherwise it's the bookmakers' average with their margins removed.
       A value price is one the bookmaker has set too high, not a tip that it will win. Sorted by size of edge.</p></div>`;
     if (!items.length) return intro + empty("No value prices right now. They come and go as bookmakers move their odds.");
     return intro + `<div class="cards">${items.map(({ a, i }) => {
@@ -315,7 +342,7 @@
         <div class="vsel">${esc(selName(a, i))}${i === 1 ? "" : " to win"}</div>
         <div class="vmatch">${esc(fixture(a))}</div>
         <div class="vnums">
-          <div><small>Best price</small><b class="g">${odds(b.price)}</b><span>${bk(f.key, f.title)}${esc(f.title)}</span></div>
+          <div><small>Best price</small><b class="g">${odds(b.price)}</b><span>${bk(f.key, f.title)}${esc(f.title)}${exTag(f)}</span></div>
           <div><small>Fair price</small><b>${odds(1 / b.fair)}</b><span>${pct(b.fair)} chance</span></div>
           <div><small>Avg price</small><b>${odds(b.avg)}</b><span>${a.books.length} books</span></div>
         </div>
@@ -355,7 +382,7 @@
         <div class="vtop"><span class="edge">+${pct(1 / S - 1, 2)}</span><span class="meta">${dot(a.league)}${esc(LEAGUE_NAME[a.league])} · ${shortWhen(a.kickoff)}</span></div>
         <div class="vsel">${esc(fixture(a))}</div>
         <table class="split"><thead><tr><th>Back</th><th>At</th><th>Odds</th><th>Stake</th></tr></thead><tbody>
-          ${a.best.map((b, i) => { const f = b.books[0]; return `<tr><td>${esc(selName(a, i))}</td><td class="nowrap">${bk(f.key, f.title)} ${esc(f.title)}</td><td>${odds(b.price)}</td><td><b>${money(T * (1 / b.price) / S)}</b></td></tr>`; }).join("")}
+          ${a.best.map((b, i) => { const f = b.books[0]; return `<tr><td>${esc(selName(a, i))}</td><td class="nowrap">${bk(f.key, f.title)} ${esc(f.title)}${exTag(f)}</td><td>${odds(b.price)}</td><td><b>${money(T * (1 / b.price) / S)}</b></td></tr>`; }).join("")}
         </tbody></table>
         <p class="note">Whatever the result you get back <b>${money(ret)}</b>, a profit of <b class="g">${money(ret - T)}</b>.</p>
       </div>`;
@@ -441,7 +468,7 @@
           const b = s.a.best[s.i], f = b.books[0];
           return `<div class="sel">
             <div><b>${esc(selName(s.a, s.i))}</b><small>${esc(fixture(s.a))}</small><small>${shortWhen(s.a.kickoff)}</small></div>
-            <div class="selp"><b>${odds(b.price)}</b><span class="bkname">${bk(f.key, f.title)}${esc(f.title)}</span>${affiliate(f.key) ? `<a class="go sm" href="${esc(affiliate(f.key))}" target="_blank" rel="sponsored nofollow noopener">Bet</a>` : ""}</div>
+            <div class="selp"><b>${odds(b.price)}</b><span class="bkname">${bk(f.key, f.title)}${esc(f.title)}${exTag(f)}</span>${affiliate(f.key) ? `<a class="go sm" href="${esc(affiliate(f.key))}" target="_blank" rel="sponsored nofollow noopener">Bet</a>` : ""}</div>
             <button class="x" data-act="unpick" data-id="${esc(s.id)}" data-i="${s.i}" aria-label="Remove">×</button>
           </div>`;
         }).join("")}</div>
