@@ -1,0 +1,24 @@
+{
+ "picks": [
+  {
+   "weekend": "2026-12-18",
+   "locked": "2026-12-19T23:30+00:00",
+   "kind": "gap",
+   "event_id": "d77966ec6ba0c8de6c15541c939b1485",
+   "sport": "soccer_epl",
+   "league": "Premier League",
+   "color": "#b06bff",
+   "home": "Sunderland",
+   "away": "Crystal Palace",
+   "kickoff": "2026-12-20T14:00:00Z",
+   "sel": 2,
+   "selection": "Crystal Palace to win",
+   "price": 3.2,
+   "book": "Betfred",
+   "fair": 0.3156,
+   "edge": 0.0099,
+   "books": 21,
+   "result": null
+  }
+ ]
+}
