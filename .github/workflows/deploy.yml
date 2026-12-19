@@ -51,7 +51,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp *.html *.css *.js *.png _site/
+          cp *.html *.css *.js *.png *.txt _site/
           if [ -d data ]; then cp -r data _site/; fi
 
       - name: Install image library for match share images
@@ -75,3 +75,18 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Tell Bing and other IndexNow search engines which pages changed. Never blocks publishing.
+  notify-search-engines:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Submit changed pages to IndexNow
+        run: |
+          sleep 30   # give the new version a moment to go live
+          if [ "${{ github.event_name }}" = "push" ]; then python indexnow.py --all; else python indexnow.py; fi
