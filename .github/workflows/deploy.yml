@@ -60,6 +60,14 @@ jobs:
       - name: Build match pages, share images and sitemap
         run: python build_pages.py _site
 
+      - name: Save the team list
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: |
+          [ -f data/teams.json ] || exit 0
+          git add data/teams.json
+          git diff --cached --quiet || { git commit -m "Update team list" && git push; }
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
