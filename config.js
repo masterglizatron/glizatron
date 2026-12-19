@@ -4,13 +4,13 @@ window.ODDS_CONFIG = {
 
   // The site's public address, ending in "/". Used for match pages and the sitemap.
   // Change it if you move to your own domain.
-  siteUrl: "https://masterglizatron.github.io/glizatron/",
+  siteUrl: "https://pitchsideodds.com/",
 
   // Shown on the About, Privacy and Terms pages. Affiliate programmes expect a way
   // to contact you. Note: this repository is public, so anything here is public too.
   owner: {
     name: "",      // your name or business name
-    email: ""      // a contact email address
+    email: "hello@pitchsideodds.com"      // forwards to the owner's private inbox (Cloudflare Email Routing)
   },
 
   // Cookie-free visitor stats. Fill in ONE of these after signing up (both are free):
