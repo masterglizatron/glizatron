@@ -107,6 +107,7 @@
       const adj = p => c ? Math.round((1 + (p - 1) * (1 - c)) * 1000) / 1000 : p;
       const prices = os.map(o => adj(o.price));
       books.push({ key: b.key, title: bookName(b.key, b.title), prices, raw: os.map(o => o.price), commission: c,
+        slips: os.map(o => safeUrl(o.link)), page: safeUrl(m.link) || safeUrl(b.link),
         opens: os.map(o => adj(o.open_price || o.price)), margin: sum(prices.map(p => 1 / p)) - 1 });
     }
     if (!books.length) return null;
@@ -198,7 +199,7 @@
     return "";
   }
   function kick(d) {
-    const t = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const t = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     const diff = d - Date.now();
     let rel = "";
     if (diff <= 0) rel = `<span class="live">Live</span>`;
@@ -212,11 +213,22 @@
     if (k === 1) return "Tomorrow";
     return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   }
-  const shortWhen = d => { const k = dayKey(d); const t = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const shortWhen = d => { const k = dayKey(d); const t = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
     return (k === 0 ? "Today" : k === 1 ? "Tomorrow" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })) + " " + t; };
-  const affiliate = key => CFG.affiliateLinks[key];
-  const betLink = (key, title, cls = "go") => affiliate(key)
-    ? `<a class="${cls}" href="${esc(affiliate(key))}" target="_blank" rel="sponsored nofollow noopener">Bet at ${esc(title)}</a>` : "";
+  const affiliate = key => (CFG.affiliateLinks || {})[key];
+  // Where a Bet button goes: our affiliate link if we have one, else the bookmaker's own bet-slip
+  // link for this pick (from the odds feed), else its match page, else its football page.
+  function go(book, i, text, cls = "go sm") {
+    if (!book) return "";
+    const aff = affiliate(book.key);
+    const slip = i == null ? "" : (book.slips || [])[i];
+    const href = aff || slip || book.page || safeUrl((CFG.bookmakerSites || {})[book.key]);
+    if (!href) return "";
+    const tip = aff ? `Opens ${book.title}` : slip ? `Opens ${book.title} with this pick in its bet slip` : `Opens ${book.title}: find the match there and add your pick`;
+    return `<a class="${cls}" href="${esc(href)}" target="_blank" rel="${aff ? "sponsored " : ""}nofollow noopener" title="${esc(tip)}">${esc(text)}</a>`;
+  }
+  function safeUrl(u) { return typeof u === "string" && /^https:\/\/[^\s"<>]+$/.test(u) ? u : ""; }
+  const betLink = (key, title, cls = "go") => go({ key, title, page: "" }, null, `Go to ${title}`, cls);
   const picked = (id, i) => state.slip.some(s => s.id === id && s.i === i);
 
   // ================= views =================
@@ -280,7 +292,7 @@
       <tr><td><span class="bkname">${bk(b.key, b.title)}${esc(b.title)}${exTag(b)}</span></td>
       ${b.prices.map((p, i) => `<td class="${p === a.best[i].price ? "top" : ""}"${b.commission ? ` title="Shows as ${odds(b.raw[i])} on the exchange, before ${pct(b.commission, 0)} commission"` : ""}>${odds(p)}${p !== b.opens[i] ? `<i class="mv ${p < b.opens[i] ? "short" : "drift"}" title="Was ${odds(b.opens[i])}">${p < b.opens[i] ? "▼" : "▲"}</i>` : ""}</td>`).join("")}
       <td class="muted">${pct(1 / (1 + b.margin))}</td>
-      <td>${affiliate(b.key) ? `<a class="go sm" href="${esc(affiliate(b.key))}" target="_blank" rel="sponsored nofollow noopener">Bet</a>` : ""}</td></tr>`).join("");
+      <td>${go(b, null, "Visit")}</td></tr>`).join("");
     return `<div class="detail">
       <table class="books">
         <thead><tr><th>Bookmaker</th><th>${esc(a.names[0])}</th><th>Draw</th><th>${esc(a.names[2])}</th><th>Payout</th><th></th></tr></thead>
@@ -352,7 +364,7 @@
           <div><small>Fair price</small><b>${odds(1 / b.fair)}</b><span>${pct(b.fair)} chance</span></div>
           <div><small>Avg price</small><b>${odds(b.avg)}</b><span>${a.books.length} books</span></div>
         </div>
-        <button class="btn${picked(a.id, i) ? " on" : ""}" data-act="pick" data-id="${esc(a.id)}" data-i="${i}">${picked(a.id, i) ? "✓ In bet slip" : "Add to bet slip"}</button>
+        <div class="vacts"><button class="btn${picked(a.id, i) ? " on" : ""}" data-act="pick" data-id="${esc(a.id)}" data-i="${i}">${picked(a.id, i) ? "✓ In bet slip" : "Add to bet slip"}</button>${go(f, i, `Bet at ${f.title}`, "go")}</div>
       </div>`;
     }).join("")}</div>`;
   }
@@ -415,7 +427,7 @@
         <td class="nowrap"><b>${pct(s.pay)}</b><span class="bar"><i style="width:${Math.max(4, 100 - (top - s.pay) * 2000)}%"></i></span></td>
         <td>${pct(s.bestShare, 0)}</td>
         <td class="muted">${s.n}</td>
-        <td>${affiliate(s.key) ? `<a class="go sm" href="${esc(affiliate(s.key))}" target="_blank" rel="sponsored nofollow noopener">Visit</a>` : ""}</td>
+        <td>${go(s, null, "Visit")}</td>
       </tr>`).join("")}</tbody></table></div>`;
   }
 
@@ -440,7 +452,7 @@
       const ret = sum(sels.map(s => st * s.a.best[s.i].price));
       return `<div class="sum"><span>Total stake</span><b>${money(st * sels.length)}</b></div>
         <div class="sum big"><span>Potential returns</span><b>${money(ret)}</b></div>
-        <p class="note">Each pick at its best price. Bet each one with the bookmaker shown.</p>`;
+        <p class="note">Each pick at its best price. Tap <b>Bet</b> to open that bookmaker; we don't place bets, so check the price there before you confirm.</p>`;
     }
     // Accumulator: must be placed with one bookmaker, so compare bookmakers that price every pick.
     const keys = sels[0].a.books.map(b => b.key).filter(k => sels.every(s => s.a.books.some(b => b.key === k)));
@@ -474,7 +486,7 @@
           const b = s.a.best[s.i], f = b.books[0];
           return `<div class="sel">
             <div><b>${esc(selName(s.a, s.i))}</b><small>${esc(fixture(s.a))}</small><small>${shortWhen(s.a.kickoff)}</small></div>
-            <div class="selp"><b>${odds(b.price)}</b><span class="bkname">${bk(f.key, f.title)}${esc(f.title)}${exTag(f)}</span>${affiliate(f.key) ? `<a class="go sm" href="${esc(affiliate(f.key))}" target="_blank" rel="sponsored nofollow noopener">Bet</a>` : ""}</div>
+            <div class="selp"><b>${odds(b.price)}</b><span class="bkname">${bk(f.key, f.title)}${esc(f.title)}${exTag(f)}</span>${go(f, s.i, "Bet")}</div>
             <button class="x" data-act="unpick" data-id="${esc(s.id)}" data-i="${s.i}" aria-label="Remove">×</button>
           </div>`;
         }).join("")}</div>

@@ -40,15 +40,18 @@
     const today = new Date().toISOString().slice(0, 10);
     return (Array.isArray(CFG.offers) ? CFG.offers : []).filter(o =>
       o && o.headline && o.terms && /^https:\/\//.test(o.link || "") &&
-      (!o.expires || o.expires >= today) && !BANNED.test(o.headline + " " + o.terms));
+      (!o.expires || o.expires >= today) && !BANNED.test(o.headline + " " + o.terms) &&
+      // An offer we haven't re-checked for 14 days hides itself, so stale offers never linger.
+      (!o.checked || (Date.parse(today) - Date.parse(o.checked)) / 864e5 <= 14));
   }
   function offerCard(o) {
     const name = BOOK_NAMES[o.book] || o.book || "Bookmaker";
     return `<article class="offer">
       <div class="offer-top"><span class="offer-book">${escH(name)}</span><span class="offer-tag">New customers</span></div>
       <h3>${escH(o.headline)}</h3>
-      <a class="go offer-go" href="${escH(o.link)}" target="_blank" rel="sponsored nofollow noopener">Claim at ${escH(name)}</a>
+      <a class="go offer-go" href="${escH(o.link)}" target="_blank" rel="${o.affiliate ? "sponsored " : ""}nofollow noopener">Claim at ${escH(name)}</a>
       <p class="offer-terms"><b>18+.</b> ${escH(o.terms)} Please gamble responsibly.</p>
+      ${o.checked ? `<p class="offer-checked">Offer checked ${escH(new Date(o.checked + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}. Terms can change: check them on ${escH(name)}'s site.</p>` : ""}
     </article>`;
   }
   function renderOffers() {
@@ -56,7 +59,12 @@
     document.querySelectorAll("[data-offers]").forEach(box => {
       const n = parseInt(box.getAttribute("data-offers"), 10) || list.length;
       const wrap = box.closest("[data-offers-wrap]") || box;
-      if (!list.length) { wrap.hidden = true; return; }
+      if (!list.length) {
+        // data-offers-keep: show the section anyway, with its "coming soon" message.
+        if (wrap.hasAttribute("data-offers-keep")) { wrap.hidden = false; box.hidden = true; } else wrap.hidden = true;
+        return;
+      }
+      box.hidden = false;
       wrap.hidden = false;
       box.innerHTML = list.slice(0, n).map(offerCard).join("");
     });
@@ -97,7 +105,7 @@
     document.querySelectorAll("time[data-local]").forEach(el => {
       const d = new Date(el.getAttribute("datetime"));
       if (isNaN(d)) return;
-      el.textContent = d.toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      el.textContent = d.toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();

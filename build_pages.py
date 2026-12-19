@@ -69,6 +69,7 @@ LEAGUES = [dict(key=k, name=n, color=c) for k, n, c in
 COMMISSION = {k: float(v) for k, v in cfg_block("exchangeCommission").items()}
 BOOK_NAMES = cfg_block("bookmakerNames")
 AFFILIATE = {k: v for k, v in cfg_block("affiliateLinks").items() if v}
+BOOK_SITES = {k: v for k, v in cfg_block("bookmakerSites").items() if v}
 
 # ---------------- helpers ----------------
 esc = html.escape
@@ -83,6 +84,10 @@ def slug(text):
 
 def match_slug(ev):
     return f'{slug(ev["home_team"])}-v-{slug(ev["away_team"])}-{ev["commence_time"][:10]}'
+
+
+def safe_url(u):
+    return u if isinstance(u, str) and re.fullmatch(r"https://[^\s\"<>]+", u) else ""
 
 
 def parse_time(s):
@@ -153,7 +158,8 @@ def analyse(ev):
         c = COMMISSION.get(b["key"], 0)
         prices = [round(1 + (o["price"] - 1) * (1 - c), 3) if c else o["price"] for o in outs]
         books.append(dict(key=b["key"], title=BOOK_NAMES.get(b["key"], b["title"]), prices=prices,
-                          raw=[o["price"] for o in outs], commission=c, margin=sum(1 / p for p in prices) - 1))
+                          raw=[o["price"] for o in outs], commission=c, margin=sum(1 / p for p in prices) - 1,
+                          page=safe_url(m.get("link")) or safe_url(b.get("link")) or BOOK_SITES.get(b["key"], "")))
     if not books:
         return None
     ex_fair = []
@@ -230,7 +236,7 @@ def page(title, description, canonical, body, root, image=None):
     <div class="topin">
       <a class="brand" href="{root}"><span class="logo" aria-hidden="true"></span><span>{esc(SITE_NAME)}</span></a>
       <nav class="top-links" aria-label="Site">
-        <a href="{root}">Odds</a><a href="{root}matches.html">All matches</a>
+        <a href="{root}">Odds</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}guides/">Guides</a>
         <button class="icon-btn" data-theme-toggle aria-label="Switch light or dark mode" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3Z"/></svg></button>
       </nav>
     </div>
@@ -311,8 +317,10 @@ def match_page(a, league, fetched, others):
             top = ' class="top"' if p == a["best"][i]["price"] else ""
             tip = f' title="{bk["raw"][i]:.2f} on the exchange, before commission"' if bk["commission"] else ""
             cells.append(f"<td{top}{tip}>{p:.2f}</td>")
-        link = AFFILIATE.get(bk["key"])
-        bet = f'<a class="go sm" href="{esc(link)}" target="_blank" rel="sponsored nofollow noopener">Bet</a>' if link else ""
+        aff = AFFILIATE.get(bk["key"])
+        link = aff or bk["page"]
+        rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
+        bet = f'<a class="go sm" href="{esc(link)}" target="_blank" rel="{rel}">Visit</a>' if link else ""
         rows.append(f'<tr><td>{esc(bk["title"])}{ex_tag(bk)}</td>{"".join(cells)}'
                     f'<td class="muted">{pct(1 / (1 + bk["margin"]))}</td><td>{bet}</td></tr>')
     fair_label = "exchange midpoint" if a["fair_from_exchange"] else "margins removed"
@@ -418,7 +426,7 @@ def league_page(league, items, fetched):
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
     </div>"""
     desc = (f"Compare {name} odds from UK bookmakers: the best price on every result for the next {len(items)} matches, "
-            f"plus value bets. Updated twice a day.") if items else f"Compare {name} odds from UK bookmakers. Updated twice a day."
+            f"plus value bets. Updated daily and hourly before kick-off.") if items else f"Compare {name} odds from UK bookmakers. Updated daily."
     return page(f"{name} odds: best prices for every match | {SITE_NAME}", desc,
                 f"{SITE_URL}league/{league_slug(league)}.html", body, "../")
 

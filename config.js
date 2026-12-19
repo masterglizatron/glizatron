@@ -86,6 +86,33 @@ window.ODDS_CONFIG = {
     matchbook: ""
   },
 
+  // Where a "Bet" button goes when there's no affiliate link and the odds feed gave no
+  // direct bet-slip link for that bookmaker: its football page. Plain links, not affiliate.
+  bookmakerSites: {
+    williamhill: "https://sports.williamhill.com/betting/en-gb/football",
+    paddypower: "https://www.paddypower.com/football",
+    skybet: "https://skybet.com/football",
+    betfair_sb_uk: "https://www.betfair.com/sport/football",
+    betfair_ex_uk: "https://www.betfair.com/exchange/plus/football",
+    betway: "https://betway.com/gb/en/sports/cat/soccer",
+    coral: "https://www.coral.co.uk/en/sports/sport/football",
+    ladbrokes_uk: "https://www.ladbrokes.com/en/sports/sport/football",
+    boylesports: "https://www.boylesports.com/sports/football",
+    livescorebet: "https://www.livescorebet.com/uk/sports/football/",
+    sport888: "https://www.888sport.com/football/",
+    leovegas: "https://www.leovegas.co.uk/",
+    casumo: "https://www.casumo.com/en-gb/sports/",
+    grosvenor: "https://www.grosvenorcasinos.com/sport",
+    virginbet: "https://www.virginbet.com/sport/football/",
+    smarkets: "https://smarkets.com/sport/football",
+    matchbook: "https://www.matchbook.com/events/soccer",
+    betfred_uk: "https://www.betfred.com/sport/football",
+    unibet_uk: "https://www.unibet.co.uk/betting/odds/football",
+    betvictor: "https://www.betvictor.com/en-gb/sports/football",
+    bet365: "https://www.bet365.com/",
+    betano_uk: "https://www.betano.co.uk/"
+  },
+
   // Sign-up offers. Only add REAL offers your affiliate manager gives you, copied
   // word for word with their significant terms. An offer shows only if it has a
   // headline, terms and a link, and it disappears automatically after "expires".
@@ -94,6 +121,9 @@ window.ODDS_CONFIG = {
   // Example (copy, fill in, remove the //):
   // { book: "betfred_uk", headline: "Bet £10, get £30 in free bets",
   //   terms: "New customers only. Min deposit £10. Min odds 2.0. Free bets expire in 7 days. Full T&Cs apply.",
-  //   link: "https://your-affiliate-link", expires: "2027-01-31" },
+  //   link: "https://your-affiliate-link", affiliate: true, checked: "2027-01-10", expires: "2027-01-31" },
+  // "checked" is the date someone last compared the offer with the bookmaker's own page.
+  // An offer hides itself 14 days after that, so re-check offers every fortnight.
+  // Set affiliate: true only for an affiliate tracking link.
   offers: []
 };

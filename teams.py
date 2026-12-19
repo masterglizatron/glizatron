@@ -57,12 +57,12 @@ def team_page(bp, name, info, games, fetched):
         <p class="muted" style="margin-top:10px">Best decimal odds and the bookmaker offering them (H = home, A = away). Odds checked {bp.when(fetched)} UK time; always check the price with the bookmaker before you bet.</p>
       </section>"""
         desc = (f"Compare {name} odds from UK bookmakers. Next match: {a['names'][0]} v {a['names'][2]}, "
-                f"{bp.when(a['kickoff'], True)}. Best price for {name} to win: {b['price']:.2f}. Updated twice a day.")
+                f"{bp.when(a['kickoff'], True)}. Best price for {name} to win: {b['price']:.2f}. Updated daily and before kick-off.")
     else:
         lead = (f"There are no {bp.esc(name)} matches with odds right now. Bookmakers usually price matches a week or two "
                 f"ahead, and they appear here as soon as they do.")
         table = ""
-        desc = f"Compare {name} odds from UK bookmakers on every upcoming match. Updated twice a day."
+        desc = f"Compare {name} odds from UK bookmakers on every upcoming match. Updated daily."
     body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../league/{league_slug}.html">{bp.esc(league_name)}</a> › <a href="./">Teams</a> › {bp.esc(name)}</p>
     {bp.crumbs_ld([("Home", bp.SITE_URL), (league_name, f"{bp.SITE_URL}league/{league_slug}.html"), ("Teams", f"{bp.SITE_URL}team/"), (name, url)])}
     <div style="--lc:{bp.esc(info['color'])}">
