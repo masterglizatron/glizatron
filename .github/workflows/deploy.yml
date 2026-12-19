@@ -1,13 +1,16 @@
-# Fetches fresh odds twice a day, saves them in the repository, and publishes the site to GitHub Pages.
+# Checks the odds every hour, saves them in the repository, and publishes the site to GitHub Pages.
+# fetch_odds.py decides what's worth refreshing: every league once a day, plus leagues with a match
+# kicking off in the next 3 hours (capped so the free 500-credit plan never runs out).
+# Hours with nothing to refresh finish in seconds and don't republish.
 # Needs a repository secret called ODDS_API_KEY (Settings > Secrets and variables > Actions).
 name: Update odds and publish
 
 on:
   schedule:
-    - cron: "0 9,17 * * *"   # 09:00 and 17:00 UTC. Each run uses 1 API request per league.
-  workflow_dispatch:          # "Run workflow" button on the Actions tab
+    - cron: "15 * * * *"     # every hour at :15 UTC
+  workflow_dispatch:          # "Run workflow" button on the Actions tab: refreshes every league now
   push:
-    branches: [main]          # republish when you change the site (doesn't use API requests)
+    branches: [main]          # republish when you change the site (doesn't use API credits)
 
 permissions:
   contents: write
@@ -21,6 +24,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.fetch.outputs.publish || 'true' }}
+      daily: ${{ steps.fetch.outputs.daily }}
     steps:
       - uses: actions/checkout@v7
 
@@ -29,12 +35,15 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch latest odds
+        id: fetch
         if: github.event_name != 'push'
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          FETCH_ALL: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: |
           if [ -z "$ODDS_API_KEY" ]; then
             echo "::warning::The ODDS_API_KEY secret is not set, so odds were not updated."
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             python fetch_odds.py
           fi
@@ -49,19 +58,22 @@ jobs:
           git diff --cached --quiet || { git commit -m "Update odds" && git push; }
 
       - name: Collect site files
+        if: steps.fetch.outputs.publish != 'false'
         run: |
           mkdir _site
           cp *.html *.css *.js *.png *.txt _site/
           if [ -d data ]; then cp -r data _site/; fi
 
       - name: Install image library for match share images
+        if: steps.fetch.outputs.publish != 'false'
         run: pip install --quiet pillow || echo "::warning::Pillow not installed; match pages will use the standard share image."
 
       - name: Build match pages, share images and sitemap
+        if: steps.fetch.outputs.publish != 'false'
         run: python build_pages.py _site
 
       - name: Save the team list
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && steps.fetch.outputs.publish != 'false'
         continue-on-error: true
         run: |
           [ -f data/teams.json ] || exit 0
@@ -69,13 +81,16 @@ jobs:
           git diff --cached --quiet || { git commit -m "Update team list" && git push; }
 
       - uses: actions/configure-pages@v6
+        if: steps.fetch.outputs.publish != 'false'
 
       - uses: actions/upload-pages-artifact@v5
+        if: steps.fetch.outputs.publish != 'false'
         with:
           path: _site
 
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -84,9 +99,11 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # Tell Bing and other IndexNow search engines which pages changed. Never blocks publishing.
+  # Tell Bing and other IndexNow search engines which pages changed: after site changes and after
+  # the daily refresh only, so hourly matchday updates don't resend the same pages. Never blocks publishing.
   notify-search-engines:
-    needs: deploy
+    needs: [build, deploy]
+    if: github.event_name == 'push' || needs.build.outputs.daily == 'true'
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
