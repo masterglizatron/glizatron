@@ -84,5 +84,16 @@ window.ODDS_CONFIG = {
     virginbet: "",
     smarkets: "",
     matchbook: ""
-  }
+  },
+
+  // Sign-up offers. Only add REAL offers your affiliate manager gives you, copied
+  // word for word with their significant terms. An offer shows only if it has a
+  // headline, terms and a link, and it disappears automatically after "expires".
+  // UK rules: wagering max 10x the bonus, no mixed casino + sports offers, and
+  // never call an offer "free money", "risk-free" or "guaranteed".
+  // Example (copy, fill in, remove the //):
+  // { book: "betfred_uk", headline: "Bet £10, get £30 in free bets",
+  //   terms: "New customers only. Min deposit £10. Min odds 2.0. Free bets expire in 7 days. Full T&Cs apply.",
+  //   link: "https://your-affiliate-link", expires: "2027-01-31" },
+  offers: []
 };

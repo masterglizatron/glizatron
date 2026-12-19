@@ -26,7 +26,46 @@
     document.head.appendChild(s);
   }
 
+  // ---- sign-up offers (from config.offers; hidden when there are none) ----
+  const BOOK_NAMES = Object.assign({
+    williamhill: "William Hill", paddypower: "Paddy Power", skybet: "Sky Bet", betfair_sb_uk: "Betfair Sportsbook",
+    betway: "Betway", coral: "Coral", ladbrokes_uk: "Ladbrokes", boylesports: "BoyleSports", livescorebet: "LiveScore Bet",
+    sport888: "888sport", leovegas: "LeoVegas", casumo: "Casumo", grosvenor: "Grosvenor", virginbet: "Virgin Bet",
+    smarkets: "Smarkets", matchbook: "Matchbook", betfred_uk: "Betfred", betano_uk: "Betano", unibet_uk: "Unibet",
+    betvictor: "BetVictor", betfair_ex_uk: "Betfair Exchange", bet365: "bet365"
+  }, CFG.bookmakerNames || {});
+  const escH = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const BANNED = /risk[- ]?free|guarantee|free money|can'?t lose|sure thing/i;
+  function liveOffers() {
+    const today = new Date().toISOString().slice(0, 10);
+    return (Array.isArray(CFG.offers) ? CFG.offers : []).filter(o =>
+      o && o.headline && o.terms && /^https:\/\//.test(o.link || "") &&
+      (!o.expires || o.expires >= today) && !BANNED.test(o.headline + " " + o.terms));
+  }
+  function offerCard(o) {
+    const name = BOOK_NAMES[o.book] || o.book || "Bookmaker";
+    return `<article class="offer">
+      <div class="offer-top"><span class="offer-book">${escH(name)}</span><span class="offer-tag">New customers</span></div>
+      <h3>${escH(o.headline)}</h3>
+      <a class="go offer-go" href="${escH(o.link)}" target="_blank" rel="sponsored nofollow noopener">Claim at ${escH(name)}</a>
+      <p class="offer-terms"><b>18+.</b> ${escH(o.terms)} Please gamble responsibly.</p>
+    </article>`;
+  }
+  function renderOffers() {
+    const list = liveOffers();
+    document.querySelectorAll("[data-offers]").forEach(box => {
+      const n = parseInt(box.getAttribute("data-offers"), 10) || list.length;
+      const wrap = box.closest("[data-offers-wrap]") || box;
+      if (!list.length) { wrap.hidden = true; return; }
+      wrap.hidden = false;
+      box.innerHTML = list.slice(0, n).map(offerCard).join("");
+    });
+    document.querySelectorAll("[data-if-offers]").forEach(el => { el.hidden = !list.length; });
+    document.querySelectorAll("[data-if-no-offers]").forEach(el => { el.hidden = !!list.length; });
+  }
+
   function fill() {
+    renderOffers();
     const owner = CFG.owner || {};
     document.querySelectorAll("[data-owner-name]").forEach(el => { if (owner.name) el.textContent = owner.name; });
     document.querySelectorAll("[data-owner-email]").forEach(el => {

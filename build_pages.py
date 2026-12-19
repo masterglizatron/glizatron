@@ -220,7 +220,7 @@ def page(title, description, canonical, body, root):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -304,6 +304,7 @@ def match_page(a, league, fetched, others):
     desc = (f"Compare {home} v {away} odds from {len(a['books'])} UK bookmakers. Best prices: {home} {bh['price']:.2f}, "
             f"draw {bd['price']:.2f}, {away} {ba['price']:.2f}. Kick-off {when(a['kickoff'], True)} UK time.")
     body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../league/{league_slug(league)}.html">{esc(league['name'])}</a> › {esc(home)} v {esc(away)}</p>
+    {crumbs_ld([("Home", SITE_URL), (league['name'], f"{SITE_URL}league/{league_slug(league)}.html"), (f"{home} v {away}", url)])}
     <div style="--lc:{esc(league['color'])}">
       <div class="mp-head">
         <div>
@@ -329,12 +330,21 @@ def match_page(a, league, fetched, others):
         </table>
         <p class="muted" style="margin-top:10px">Decimal odds. Exchange prices (EX) are shown after the exchange's commission. Prices change quickly: always check the price on the bookmaker's site before you bet.</p>
       </section>
+      <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       {f'<section class="mp-card"><h2>More {esc(league["name"])} odds</h2><ul class="mp-list">{more}</ul></section>' if more else ''}
       <section class="mp-card">
         <p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget, never chase losses, and remember that betting isn't a way to make money. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p>
       </section>
     </div>"""
     return page(title, desc, url, body, "../")
+
+
+def crumbs_ld(items):
+    """BreadcrumbList structured data (Google-supported). items: [(name, absolute url)]."""
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u}
+                                for i, (n, u) in enumerate(items)]}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
 
 def league_slug(league):
@@ -371,11 +381,13 @@ def league_page(league, items, fetched):
         intro = f"There are no {esc(name)} matches with odds right now. New fixtures appear here as soon as bookmakers price them."
         table = ""
     body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../matches.html">All matches</a> › {esc(name)}</p>
+    {crumbs_ld([("Home", SITE_URL), ("All matches", f"{SITE_URL}matches.html"), (name, f"{SITE_URL}league/{league_slug(league)}.html")])}
     <div style="--lc:{esc(league['color'])}">
       <div class="mp-head"><div><span class="mp-lg">{esc(name)}</span><h1>{esc(name)} odds</h1>
         <div class="mp-meta">{intro}</div></div></div>
       {table}
       <section class="mp-card"><h2>Other competitions</h2><p style="margin:0">{others}</p></section>
+      <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
     </div>"""
     desc = (f"Compare {name} odds from UK bookmakers: the best price on every result for the next {len(items)} matches, "
@@ -442,7 +454,7 @@ def main():
 
     today = (newest or NOW).date().isoformat()
     urls = [(SITE_URL, today), (f"{SITE_URL}matches.html", today)]
-    urls += [(f"{SITE_URL}{p}", None) for p in ("how-odds-work.html", "about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
+    urls += [(f"{SITE_URL}{p}", None) for p in ("offers.html", "how-odds-work.html", "about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
     urls += [(u, d.date().isoformat()) for u, d in sitemap]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, d in urls:
@@ -450,7 +462,7 @@ def main():
     xml.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
     # Static pages use %SITE_URL% for addresses that must be absolute (link previews, 404 page).
-    for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "how-odds-work.html", "404.html"):
+    for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "how-odds-work.html", "offers.html", "404.html"):
         p = OUT / f
         if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
             p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL), encoding="utf-8")
