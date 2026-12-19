@@ -1,0 +1,947 @@
+{
+ "1. FC Köln": {
+  "slug": "1-fc-koln",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "AC Milan": {
+  "slug": "ac-milan",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "AEK Athens": {
+  "slug": "aek-athens",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "AS Monaco": {
+  "slug": "as-monaco",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "AS Roma": {
+  "slug": "as-roma",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Alavés": {
+  "slug": "alaves",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Angers": {
+  "slug": "angers",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Arsenal": {
+  "slug": "arsenal",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Aston Villa": {
+  "slug": "aston-villa",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Atalanta BC": {
+  "slug": "atalanta-bc",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Athletic Bilbao": {
+  "slug": "athletic-bilbao",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Atlético Madrid": {
+  "slug": "atletico-madrid",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Augsburg": {
+  "slug": "augsburg",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Auxerre": {
+  "slug": "auxerre",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Barcelona": {
+  "slug": "barcelona",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Bayer Leverkusen": {
+  "slug": "bayer-leverkusen",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Bayern Munich": {
+  "slug": "bayern-munich",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Birmingham City": {
+  "slug": "birmingham-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Blackburn Rovers": {
+  "slug": "blackburn-rovers",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Bodø/Glimt": {
+  "slug": "bod-glimt",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Bologna": {
+  "slug": "bologna",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Bolton Wanderers": {
+  "slug": "bolton-wanderers",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Borussia Dortmund": {
+  "slug": "borussia-dortmund",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Borussia Monchengladbach": {
+  "slug": "borussia-monchengladbach",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Bournemouth": {
+  "slug": "bournemouth",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Brentford": {
+  "slug": "brentford",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Brest": {
+  "slug": "brest",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Brighton and Hove Albion": {
+  "slug": "brighton-and-hove-albion",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Bristol City": {
+  "slug": "bristol-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Burnley": {
+  "slug": "burnley",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "CA Osasuna": {
+  "slug": "ca-osasuna",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Cagliari": {
+  "slug": "cagliari",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Cardiff City": {
+  "slug": "cardiff-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Celta Vigo": {
+  "slug": "celta-vigo",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Charlton Athletic": {
+  "slug": "charlton-athletic",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Chelsea": {
+  "slug": "chelsea",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Club Brugge": {
+  "slug": "club-brugge",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Como": {
+  "slug": "como",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Coventry City": {
+  "slug": "coventry-city",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Crystal Palace": {
+  "slug": "crystal-palace",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Deportivo La Coruña": {
+  "slug": "deportivo-la-coruna",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Derby County": {
+  "slug": "derby-county",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Eintracht Frankfurt": {
+  "slug": "eintracht-frankfurt",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Elche CF": {
+  "slug": "elche-cf",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Elversberg": {
+  "slug": "elversberg",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Espanyol": {
+  "slug": "espanyol",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Everton": {
+  "slug": "everton",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "FC Schalke 04": {
+  "slug": "fc-schalke-04",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "FSV Mainz 05": {
+  "slug": "fsv-mainz-05",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Fenerbahce": {
+  "slug": "fenerbahce",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Feyenoord": {
+  "slug": "feyenoord",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Fiorentina": {
+  "slug": "fiorentina",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Frosinone": {
+  "slug": "frosinone",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Fulham": {
+  "slug": "fulham",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Galatasaray": {
+  "slug": "galatasaray",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Genoa": {
+  "slug": "genoa",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Getafe": {
+  "slug": "getafe",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Hamburger SV": {
+  "slug": "hamburger-sv",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Hull City": {
+  "slug": "hull-city",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Inter Milan": {
+  "slug": "inter-milan",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Ipswich Town": {
+  "slug": "ipswich-town",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Juventus": {
+  "slug": "juventus",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "LASK": {
+  "slug": "lask",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Lazio": {
+  "slug": "lazio",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Le Havre": {
+  "slug": "le-havre",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Le Mans FC": {
+  "slug": "le-mans-fc",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Lecce": {
+  "slug": "lecce",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Leeds United": {
+  "slug": "leeds-united",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Levante": {
+  "slug": "levante",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Lille": {
+  "slug": "lille",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Lincoln City": {
+  "slug": "lincoln-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Liverpool": {
+  "slug": "liverpool",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Lorient": {
+  "slug": "lorient",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Lyon": {
+  "slug": "lyon",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Manchester City": {
+  "slug": "manchester-city",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Manchester United": {
+  "slug": "manchester-united",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Marseille": {
+  "slug": "marseille",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Middlesbrough": {
+  "slug": "middlesbrough",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Millwall": {
+  "slug": "millwall",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Monza": {
+  "slug": "monza",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Málaga": {
+  "slug": "malaga",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Napoli": {
+  "slug": "napoli",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Newcastle United": {
+  "slug": "newcastle-united",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Nice": {
+  "slug": "nice",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Norwich City": {
+  "slug": "norwich-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Nottingham Forest": {
+  "slug": "nottingham-forest",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "PSV Eindhoven": {
+  "slug": "psv-eindhoven",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Paris FC": {
+  "slug": "paris-fc",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Paris Saint Germain": {
+  "slug": "paris-saint-germain",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Parma": {
+  "slug": "parma",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Porto": {
+  "slug": "porto",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Portsmouth": {
+  "slug": "portsmouth",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Preston North End": {
+  "slug": "preston-north-end",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Queens Park Rangers": {
+  "slug": "queens-park-rangers",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "RB Leipzig": {
+  "slug": "rb-leipzig",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "RC Lens": {
+  "slug": "rc-lens",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Rayo Vallecano": {
+  "slug": "rayo-vallecano",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Real Betis": {
+  "slug": "real-betis",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Real Madrid": {
+  "slug": "real-madrid",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Real Racing Club de Santander": {
+  "slug": "real-racing-club-de-santander",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Real Sociedad": {
+  "slug": "real-sociedad",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Rennes": {
+  "slug": "rennes",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "SC Freiburg": {
+  "slug": "sc-freiburg",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "SC Paderborn": {
+  "slug": "sc-paderborn",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Sabah FK": {
+  "slug": "sabah-fk",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Sassuolo": {
+  "slug": "sassuolo",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Sevilla": {
+  "slug": "sevilla",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Shakhtar Donetsk": {
+  "slug": "shakhtar-donetsk",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Sheffield United": {
+  "slug": "sheffield-united",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Slavia Praha": {
+  "slug": "slavia-praha",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Southampton": {
+  "slug": "southampton",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Sporting Lisbon": {
+  "slug": "sporting-lisbon",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Stoke City": {
+  "slug": "stoke-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Strasbourg": {
+  "slug": "strasbourg",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Sunderland": {
+  "slug": "sunderland",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Swansea City": {
+  "slug": "swansea-city",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "TSG Hoffenheim": {
+  "slug": "tsg-hoffenheim",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Torino": {
+  "slug": "torino",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Tottenham Hotspur": {
+  "slug": "tottenham-hotspur",
+  "league": "Premier League",
+  "league_key": "soccer_epl",
+  "league_slug": "premier-league",
+  "color": "#b06bff"
+ },
+ "Toulouse": {
+  "slug": "toulouse",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Troyes": {
+  "slug": "troyes",
+  "league": "Ligue 1",
+  "league_key": "soccer_france_ligue_one",
+  "league_slug": "ligue-1",
+  "color": "#c6f432"
+ },
+ "Udinese": {
+  "slug": "udinese",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "Union Berlin": {
+  "slug": "union-berlin",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Valencia": {
+  "slug": "valencia",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Venezia": {
+  "slug": "venezia",
+  "league": "Serie A",
+  "league_key": "soccer_italy_serie_a",
+  "league_slug": "serie-a",
+  "color": "#2fd4ff"
+ },
+ "VfB Stuttgart": {
+  "slug": "vfb-stuttgart",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "Viking FK": {
+  "slug": "viking-fk",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ },
+ "Villarreal": {
+  "slug": "villarreal",
+  "league": "La Liga",
+  "league_key": "soccer_spain_la_liga",
+  "league_slug": "la-liga",
+  "color": "#ff6b6b"
+ },
+ "Watford": {
+  "slug": "watford",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Werder Bremen": {
+  "slug": "werder-bremen",
+  "league": "Bundesliga",
+  "league_key": "soccer_germany_bundesliga",
+  "league_slug": "bundesliga",
+  "color": "#ff9f43"
+ },
+ "West Bromwich Albion": {
+  "slug": "west-bromwich-albion",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "West Ham United": {
+  "slug": "west-ham-united",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Wolverhampton Wanderers": {
+  "slug": "wolverhampton-wanderers",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "Wrexham AFC": {
+  "slug": "wrexham-afc",
+  "league": "Championship",
+  "league_key": "soccer_efl_champ",
+  "league_slug": "championship",
+  "color": "#4fa3ff"
+ },
+ "ŠK Slovan Bratislava": {
+  "slug": "sk-slovan-bratislava",
+  "league": "Champions League",
+  "league_key": "soccer_uefa_champs_league",
+  "league_slug": "champions-league",
+  "color": "#ffd84a"
+ }
+}
