@@ -46,6 +46,14 @@
       root.dataset.theme = t;
       try { localStorage.setItem("ob_theme", JSON.stringify(t)); } catch {}
     }));
+    // Share button: the phone's share sheet where available, otherwise copy the link.
+    document.querySelectorAll("[data-share]").forEach(btn => btn.addEventListener("click", async () => {
+      const data = { title: btn.dataset.title || document.title, url: location.href };
+      if (navigator.share) { try { await navigator.share(data); } catch {} return; }
+      try { await navigator.clipboard.writeText(data.url); btn.textContent = "Link copied"; }
+      catch { btn.textContent = "Copy the address bar"; }
+      setTimeout(() => { btn.textContent = "Share"; }, 2000);
+    }));
     // Show kick-off times in the visitor's own time zone.
     document.querySelectorAll("time[data-local]").forEach(el => {
       const d = new Date(el.getAttribute("datetime"));

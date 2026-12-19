@@ -41,7 +41,7 @@ def cfg_block(name):
             for k, s, n in re.findall(r'(\w+):\s*(?:"([^"]*)"|([\d.]+))', m.group(1))}
 
 
-SITE_NAME = cfg_str("siteName", "OddsBoard")
+SITE_NAME = cfg_str("siteName", "Pitchside Odds")
 SITE_URL = cfg_str("siteUrl").rstrip("/") + "/"
 THRESHOLD = cfg_num("valueThreshold", 0.03)
 LEAGUES = [dict(key=k, name=n, color=c) for k, n, c in
@@ -192,7 +192,13 @@ def page(title, description, canonical, body, root):
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:url" content="{esc(canonical)}">
   <meta property="og:site_name" content="{esc(SITE_NAME)}">
+  <meta property="og:image" content="{SITE_URL}og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#2f4cff">
   <link rel="icon" href="{ICON}">
+  <link rel="apple-touch-icon" href="{root}icon-180.png">
   <link rel="stylesheet" href="{root}styles.css">
   <script src="{root}config.js"></script>
   <script src="{root}site.js"></script>
@@ -294,7 +300,7 @@ def match_page(a, league, fetched, others):
     more = "".join(f'<li><a href="{o["slug"]}.html"><span>{esc(o["names"][0])} v {esc(o["names"][2])}</span>'
                    f'<small>{when(o["kickoff"])}</small></a></li>' for o in others[:12])
     bh, bd, ba = a["best"]
-    title = f"{home} v {away} odds: best prices and preview | {league['name']}"
+    title = f"{home} v {away} odds and preview | {SITE_NAME}"
     desc = (f"Compare {home} v {away} odds from {len(a['books'])} UK bookmakers. Best prices: {home} {bh['price']:.2f}, "
             f"draw {bd['price']:.2f}, {away} {ba['price']:.2f}. Kick-off {when(a['kickoff'], True)} UK time.")
     body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../matches.html#{esc(league['key'])}">{esc(league['name'])}</a> › {esc(home)} v {esc(away)}</p>
@@ -305,7 +311,10 @@ def match_page(a, league, fetched, others):
           <h1>{esc(home)} v {esc(away)} odds</h1>
           <div class="mp-meta">Kick-off <time datetime="{esc(ev['commence_time'])}" data-local>{when(a['kickoff'], True)} UK time</time> · {len(a['books'])} bookmakers · odds checked {when(fetched)} UK time</div>
         </div>
-        <a class="go" href="../">Compare all matches</a>
+        <div class="mp-actions">
+          <button class="share-btn" data-share data-title="{esc(home)} v {esc(away)} odds">Share</button>
+          <a class="go" href="../">Compare all matches</a>
+        </div>
       </div>
       <div class="mp-best">{''.join(cards)}</div>
       <section class="mp-card">
@@ -389,6 +398,11 @@ def main():
         xml.append(f"  <url><loc>{esc(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>")
     xml.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
+    # Static pages use %SITE_URL% for addresses that must be absolute (link previews, 404 page).
+    for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "404.html"):
+        p = OUT / f
+        if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
+            p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL), encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
     print(f"Built {total} match pages, matches.html, sitemap.xml and robots.txt in {OUT}")
 

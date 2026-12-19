@@ -1,6 +1,6 @@
-// OddsBoard settings. This is the only file you need to edit.
+// Pitchside Odds settings. This is the only file you need to edit.
 window.ODDS_CONFIG = {
-  siteName: "OddsBoard",
+  siteName: "Pitchside Odds",
 
   // The site's public address, ending in "/". Used for match pages and the sitemap.
   // Change it if you move to your own domain.
@@ -14,7 +14,7 @@ window.ODDS_CONFIG = {
   },
 
   // Cookie-free visitor stats. Fill in ONE of these after signing up (both are free):
-  //  - GoatCounter (goatcounter.com): your site code, e.g. "oddsboard" for oddsboard.goatcounter.com
+  //  - GoatCounter (goatcounter.com): your site code, e.g. "pitchsideodds" for pitchsideodds.goatcounter.com
   //  - Cloudflare Web Analytics (cloudflare.com/web-analytics): the token from its JS snippet
   analytics: {
     goatcounter: "",

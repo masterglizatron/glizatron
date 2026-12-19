@@ -564,7 +564,6 @@
     if (e.target.id === "arb-stake") { state.arbStake = Math.max(1, +e.target.value || 100); renderContent(); }
   });
 
-  document.title = `${CFG.siteName} – best football odds`;
   document.querySelectorAll(".site-name").forEach(el => el.textContent = CFG.siteName);
   $("#threshold").textContent = pct(CFG.valueThreshold);
   setInterval(() => { if (!state.loading) { renderBanner(); } }, 60e3);

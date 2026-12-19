@@ -1,4 +1,4 @@
-# OddsBoard
+# Pitchside Odds
 
 A football odds comparison site.
 

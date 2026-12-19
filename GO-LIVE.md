@@ -1,4 +1,4 @@
-# Putting OddsBoard online (free, about 15 minutes)
+# Putting Pitchside Odds online (free, about 15 minutes)
 
 The site is hosted on **GitHub Pages**. GitHub also runs a job twice a day that fetches fresh odds and republishes the site. You don't need to install anything; it's all done on github.com.
 
