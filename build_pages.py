@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:  # team odds pages (team/*.html)
+    import teams
+except Exception:
+    teams = None
+
 try:  # RSS feed of upcoming matches (feed.xml)
     import feed
 except Exception:
@@ -236,7 +241,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -347,6 +352,7 @@ def match_page(a, league, fetched, others):
         <p class="muted" style="margin-top:10px">Decimal odds. Exchange prices (EX) are shown after the exchange's commission. Prices change quickly: always check the price on the bookmaker's site before you bet.</p>
       </section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
+      {f'<section class="mp-card"><p style="margin:0">Team odds: <a href="../team/{slug(home)}.html">{esc(home)} odds</a> · <a href="../team/{slug(away)}.html">{esc(away)} odds</a></p></section>' if teams else ''}
       {f'<section class="mp-card"><h2>More {esc(league["name"])} odds</h2><ul class="mp-list">{more}</ul></section>' if more else ''}
       <section class="mp-card">
         <p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget, never chase losses, and remember that betting isn't a way to make money. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p>
@@ -380,6 +386,10 @@ def league_page(league, items, fetched):
                     f'{"".join(cells)}<td class="muted">{pct(a["payout"], 1)}</td></tr>')
     values = sum(1 for a in items for i in range(3) if is_value(a, i))
     others = " · ".join(f'<a href="{league_slug(l)}.html">{esc(l["name"])}</a>' for l in LEAGUES if l is not league)
+    names = sorted({n for a in items for n in (a["names"][0], a["names"][2])})
+    team_links = (f'<section class="mp-card"><h2>{esc(name)} teams</h2><p style="margin:0">'
+                  + " · ".join(f'<a href="../team/{slug(n)}.html">{esc(n)}</a>' for n in names)
+                  + "</p></section>") if teams and names else ""
     if items:
         intro = (f"Best prices from {max(len(a['books']) for a in items)} UK bookmakers and exchanges on the next "
                  f"{len(items)} {esc(name)} matches. "
@@ -402,6 +412,7 @@ def league_page(league, items, fetched):
       <div class="mp-head"><div><span class="mp-lg">{esc(name)}</span><h1>{esc(name)} odds</h1>
         <div class="mp-meta">{intro}</div></div></div>
       {table}
+      {team_links}
       <section class="mp-card"><h2>Other competitions</h2><p style="margin:0">{others}</p></section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
@@ -491,6 +502,11 @@ def main():
             urls += [(u, None) for u in guides.build(sys.modules[__name__], OUT)]
         except Exception as e:  # a guide problem must never stop the odds update
             print("guides skipped:", e)
+    if teams:
+        try:
+            urls += teams.build(sys.modules[__name__], OUT, by_league, newest or NOW)
+        except Exception as e:  # team pages must never stop the odds update
+            print("team pages skipped:", e)
     urls += [(u, d.date().isoformat()) for u, d in sitemap]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, d in urls:
