@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:  # optional: per-match share images need Pillow
+    import share_images
+except Exception:
+    share_images = None
+
 HERE = Path(__file__).resolve().parent
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "_site"
 UTC = timezone.utc
@@ -178,7 +183,7 @@ ICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0
         "r='13' fill='none' stroke='%2334d27b' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2334d27b'/%3E%3C/svg%3E")
 
 
-def page(title, description, canonical, body, root):
+def page(title, description, canonical, body, root, image=None):
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
@@ -192,7 +197,7 @@ def page(title, description, canonical, body, root):
   <meta property="og:description" content="{esc(description)}">
   <meta property="og:url" content="{esc(canonical)}">
   <meta property="og:site_name" content="{esc(SITE_NAME)}">
-  <meta property="og:image" content="{SITE_URL}og-image.png">
+  <meta property="og:image" content="{esc(image or SITE_URL + 'og-image.png')}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -336,7 +341,7 @@ def match_page(a, league, fetched, others):
         <p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget, never chase losses, and remember that betting isn't a way to make money. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p>
       </section>
     </div>"""
-    return page(title, desc, url, body, "../")
+    return page(title, desc, url, body, "../", a.get("og"))
 
 
 def crumbs_ld(items):
@@ -422,6 +427,10 @@ def main():
     match_dir.mkdir(exist_ok=True)
     for old in match_dir.glob("*.html"):
         old.unlink()
+    og_dir = OUT / "og"
+    if og_dir.exists():
+        for old in og_dir.glob("*.png"):
+            old.unlink()
     by_league, sitemap, total, newest = [], [], 0, None
     for league in LEAGUES:
         path = HERE / "data" / f"{league['key']}.json"
@@ -439,6 +448,12 @@ def main():
         seen = set()
         items = [a for a in items if not (a["slug"] in seen or seen.add(a["slug"]))]
         for a in items:
+            if share_images:
+                try:
+                    share_images.draw_match(a, league, when(a["kickoff"]), og_dir / f"{a['slug']}.png")
+                    a["og"] = f"{SITE_URL}og/{a['slug']}.png"
+                except Exception as e:  # a bad image must never stop the build
+                    print("share image skipped:", a["slug"], e)
             others = [o for o in items if o is not a]
             (match_dir / f"{a['slug']}.html").write_text(match_page(a, league, fetched, others), encoding="utf-8")
             sitemap.append((f"{SITE_URL}match/{a['slug']}.html", fetched))
