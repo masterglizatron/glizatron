@@ -72,7 +72,7 @@
   function withOpens(key, events) {
     const seen = LS.get("open_" + key, {}), next = {};
     for (const ev of events) for (const b of ev.bookmakers || []) for (const m of b.markets || []) for (const o of m.outcomes || []) {
-      const k = `${ev.id}|${b.key}|${o.name}`;
+      const k = `${ev.id}|${b.key}|${m.key}|${o.name}`;
       if (o.open_price == null) o.open_price = seen[k] ?? o.price;
       next[k] = o.open_price;
     }
@@ -288,8 +288,14 @@
           <tr class="fair"><td>Fair price (${a.fairFromExchange ? "exchange midpoint" : "margins removed"})</td>${a.best.map(b => `<td>${odds(1 / b.fair)}</td>`).join("")}<td>100%</td><td></td></tr>
         </tbody>
       </table>
-      <p class="note">Average bookmaker payout ${pct(a.avgPayout)}. Taking the best price on every result lifts it to <b>${pct(a.payout)}</b>.</p>
+      <p class="note">Average bookmaker payout ${pct(a.avgPayout)}. Taking the best price on every result lifts it to <b>${pct(a.payout)}</b>.
+        ${(state.leagues[a.league] || {}).source === "static" ? ` <a href="match/${matchSlug(a.ev)}.html">Full match page →</a>` : ""}</p>
     </div>`;
+  }
+  // Must match slug() in build_pages.py.
+  function matchSlug(ev) {
+    const s = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return `${s(ev.home_team)}-v-${s(ev.away_team)}-${ev.commence_time.slice(0, 10)}`;
   }
 
   function matchRow(a, showLeague) {

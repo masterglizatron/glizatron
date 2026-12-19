@@ -2,9 +2,28 @@
 window.ODDS_CONFIG = {
   siteName: "OddsBoard",
 
+  // The site's public address, ending in "/". Used for match pages and the sitemap.
+  // Change it if you move to your own domain.
+  siteUrl: "https://masterglizatron.github.io/glizatron/",
+
+  // Shown on the About, Privacy and Terms pages. Affiliate programmes expect a way
+  // to contact you. Note: this repository is public, so anything here is public too.
+  owner: {
+    name: "",      // your name or business name
+    email: ""      // a contact email address
+  },
+
+  // Cookie-free visitor stats. Fill in ONE of these after signing up (both are free):
+  //  - GoatCounter (goatcounter.com): your site code, e.g. "oddsboard" for oddsboard.goatcounter.com
+  //  - Cloudflare Web Analytics (cloudflare.com/web-analytics): the token from its JS snippet
+  analytics: {
+    goatcounter: "",
+    cloudflareToken: ""
+  },
+
   // Free key from https://the-odds-api.com. Leave empty to show sample data.
   // NOTE: a key put here is visible to anyone who opens the site. For a public
-  // site, leave this empty and use fetch-odds.mjs instead (see README.md).
+  // site, leave this empty: the GitHub workflow fetches odds with fetch_odds.py.
   apiKey: "",
 
   region: "uk",          // uk, eu, us, au

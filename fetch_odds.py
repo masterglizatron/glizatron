@@ -49,13 +49,13 @@ for league_key, name in leagues:
                     for m in b.get("markets", []):
                         for o in m.get("outcomes", []):
                             if "open_price" in o:
-                                seen[f'{ev["id"]}|{b["key"]}|{o["name"]}'] = o["open_price"]
+                                seen[f'{ev["id"]}|{b["key"]}|{m["key"]}|{o["name"]}'] = o["open_price"]
         except (ValueError, KeyError):
             pass
     for ev in events:
         for b in ev.get("bookmakers", []):
             for m in b.get("markets", []):
                 for o in m.get("outcomes", []):
-                    o["open_price"] = seen.get(f'{ev["id"]}|{b["key"]}|{o["name"]}', o["price"])
+                    o["open_price"] = seen.get(f'{ev["id"]}|{b["key"]}|{m["key"]}|{o["name"]}', o["price"])
     path.write_text(json.dumps({"fetched": int(time.time() * 1000), "events": events}))
     print(f"{name}: {len(events)} matches, {left} requests left")

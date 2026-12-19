@@ -346,3 +346,58 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; color: var(--muted
   .chips { width: 100%; overflow-x: auto; }
   .vnums b { font-size: 15px; }
 }
+
+/* ---------- extra pages (policies, match pages) ---------- */
+[hidden] { display: none !important; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; padding: 0; list-style: none; }
+.foot-links a { color: var(--text); text-decoration: none; font-weight: 600; }
+.foot-links a:hover { color: var(--accent); }
+.top-links { display: flex; gap: 18px; margin-left: auto; align-items: center; }
+.top-links a { color: rgba(255, 255, 255, 0.85); text-decoration: none; font-weight: 600; font-size: 14px; }
+.top-links a:hover, .top-links a[aria-current] { color: #fff; }
+.page { max-width: 900px; margin: 0 auto; padding: 22px 20px 10px; }
+.crumbs { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+.crumbs a { color: var(--muted); }
+.doc { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px 30px; }
+.doc h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+.doc h2 { margin: 26px 0 8px; font-size: 18px; }
+.doc p, .doc li { color: var(--text); line-height: 1.6; }
+.doc .lead { color: var(--muted); font-size: 15.5px; margin-top: 0; }
+.doc .updated { color: var(--muted); font-size: 12.5px; }
+.doc .callout { background: var(--accent-bg); border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 8px; margin: 16px 0; }
+.doc .callout.warn { background: var(--gold-bg); border-left-color: var(--gold); }
+.doc .help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+.doc .help-grid a { display: block; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; text-decoration: none; color: var(--text); }
+.doc .help-grid a:hover { border-color: var(--accent); }
+.doc .help-grid b { display: block; color: var(--accent); margin-bottom: 3px; }
+.doc .help-grid span { font-size: 13px; color: var(--muted); }
+.mp-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-end; margin-bottom: 16px; }
+.mp-head h1 { margin: 4px 0 4px; font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; }
+.mp-meta { color: var(--muted); font-size: 13.5px; }
+.mp-lg { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lc, var(--accent)); }
+.mp-lg::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--lc, var(--accent)); }
+.mp-best { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 16px; }
+.mp-best > div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; border-top: 3px solid var(--lc, var(--accent)); }
+.mp-best > div > small { display: block; color: var(--muted); font-size: 12px; }
+.mp-best > div > b { display: block; font-size: 26px; color: var(--accent); font-variant-numeric: tabular-nums; margin: 2px 0; }
+.mp-best > div > span { display: block; font-size: 12.5px; color: var(--muted); }
+.mp-best .edge { display: inline-block; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-left: 4px; }
+.mp-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 0 0 16px; overflow-x: auto; }
+.mp-card h2 { margin: 0 0 10px; font-size: 17px; }
+.mp-card p { line-height: 1.6; margin: 0 0 10px; }
+.mp-list { list-style: none; margin: 0; padding: 0; }
+.mp-list li { border-top: 1px solid var(--line); }
+.mp-list li:first-child { border-top: 0; }
+.mp-list a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px; color: var(--text); text-decoration: none; }
+.mp-list a:hover { color: var(--accent); }
+.mp-list small { color: var(--muted); white-space: nowrap; }
+.lg-block { margin-bottom: 18px; }
+.lg-block h2 { display: flex; align-items: center; gap: 8px; }
+.lg-block h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--lc, var(--accent)); }
+@media (max-width: 640px) {
+  .doc { padding: 20px 18px; }
+  .mp-best { grid-template-columns: 1fr; }
+  .mp-head h1 { font-size: 24px; }
+  .top-links { gap: 12px; }
+  .top-links a { font-size: 13px; }
+}
