@@ -121,11 +121,56 @@ for league_key, name in leagues:
     daily_any = daily_any or daily
     print(f"{name}: {len(events)} matches ({'daily' if daily else 'matchday'} refresh), {left} credits left")
 
+# Settle Bet of the Weekend picks (data/picks.json, written by weekend.py) from the scores feed.
+# Checked from 2.5 hours after kick-off, then every 3 hours; 2 credits a check, usually one check a week.
+# A match with no result after 7 days (postponed or abandoned) is recorded as void.
+settled_any = False
+picks_path = out / "picks.json"
+try:
+    picks = json.loads(picks_path.read_text(encoding="utf-8"))
+except Exception:
+    picks = {}
+for p in picks.get("picks", []):
+    if p.get("result"):
+        continue
+    since = now - kickoff({"commence_time": p["kickoff"]})
+    if since > 7 * 86400:
+        p.update(result="void", note="No result found")
+        settled_any = True
+        continue
+    if since < 2.5 * 3600 or since > 3 * 86400 or now - p.get("checked", 0) < 3 * 3600:
+        continue
+    p["checked"] = int(now)
+    query = urllib.parse.urlencode({"apiKey": key, "daysFrom": 3, "eventIds": p["event_id"]})
+    try:
+        with urllib.request.urlopen(f"https://api.the-odds-api.com/v4/sports/{p['sport']}/scores/?{query}", timeout=30) as res:
+            games = json.load(res)
+            left = res.headers.get("x-requests-remaining")
+        if left is not None:
+            remaining = int(float(left))
+    except (urllib.error.URLError, ValueError) as e:
+        print(f"Result check for {p['selection']} failed: {e}")
+        continue
+    for g in games:
+        if g.get("id") != p["event_id"] or not g.get("completed") or not g.get("scores"):
+            continue
+        try:
+            s = {x["name"]: int(x["score"]) for x in g["scores"]}
+            h, a = s[p["home"]], s[p["away"]]
+        except (KeyError, ValueError, TypeError):
+            continue
+        outcome = 0 if h > a else 1 if h == a else 2
+        p.update(score=f"{h}-{a}", result="won" if outcome == p["sel"] else "lost")
+        settled_any = True
+        print(f"Bet of the Weekend settled: {p['selection']} {p['result']} ({p['score']})")
+if picks.get("picks"):
+    picks_path.write_text(json.dumps(picks, indent=1) + "\n", encoding="utf-8")
+
 meta_path.write_text(json.dumps({"remaining": remaining, "extra": extra_log}, indent=1) + "\n")
 if not fetched_any:
     print("Nothing needed refreshing this hour.")
 gh_out = os.environ.get("GITHUB_OUTPUT")
 if gh_out:
     with open(gh_out, "a") as f:
-        f.write(f"publish={'true' if fetched_any or kicked_off else 'false'}\n")
+        f.write(f"publish={'true' if fetched_any or kicked_off or settled_any else 'false'}\n")
         f.write(f"daily={'true' if daily_any else 'false'}\n")
