@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:  # RSS feed of upcoming matches (feed.xml)
+    import feed
+except Exception:
+    feed = None
+
 try:  # betting guides (guides/*.html)
     import guides
 except Exception:
@@ -209,6 +214,7 @@ def page(title, description, canonical, body, root, image=None):
   <meta name="theme-color" content="#2f4cff">
   <link rel="icon" href="{ICON}">
   <link rel="apple-touch-icon" href="{root}icon-180.png">
+  <link rel="alternate" type="application/rss+xml" title="{esc(SITE_NAME)}: upcoming match odds" href="{SITE_URL}feed.xml">
   <link rel="stylesheet" href="{root}styles.css">
   <script src="{root}config.js"></script>
   <script src="{root}site.js"></script>
@@ -471,6 +477,11 @@ def main():
         if items:
             newest = max(newest or fetched, fetched)
     (OUT / "matches.html").write_text(matches_page(by_league, total), encoding="utf-8")
+    if feed:
+        try:
+            print("feed items:", feed.build(sys.modules[__name__], OUT, by_league))
+        except Exception as e:  # the feed must never stop the odds update
+            print("feed skipped:", e)
 
     today = (newest or NOW).date().isoformat()
     urls = [(SITE_URL, today), (f"{SITE_URL}matches.html", today)]
