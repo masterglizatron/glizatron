@@ -202,7 +202,7 @@
     const diff = d - Date.now();
     let rel = "";
     if (diff <= 0) rel = `<span class="live">Live</span>`;
-    else if (diff < 6 * 36e5) { const h = Math.floor(diff / 36e5), m = Math.round(diff % 36e5 / 6e4); rel = `in ${h ? h + "h " : ""}${m}m`; }
+    else if (diff < 6 * 36e5) { const mins = Math.round(diff / 6e4), h = Math.floor(mins / 60), m = mins % 60; rel = `in ${h ? h + "h " : ""}${m}m`; }
     return { t, rel };
   }
   function dayLabel(d) {
