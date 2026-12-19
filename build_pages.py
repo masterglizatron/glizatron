@@ -220,7 +220,7 @@ def page(title, description, canonical, body, root):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -303,7 +303,7 @@ def match_page(a, league, fetched, others):
     title = f"{home} v {away} odds and preview | {SITE_NAME}"
     desc = (f"Compare {home} v {away} odds from {len(a['books'])} UK bookmakers. Best prices: {home} {bh['price']:.2f}, "
             f"draw {bd['price']:.2f}, {away} {ba['price']:.2f}. Kick-off {when(a['kickoff'], True)} UK time.")
-    body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../matches.html#{esc(league['key'])}">{esc(league['name'])}</a> › {esc(home)} v {esc(away)}</p>
+    body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../league/{league_slug(league)}.html">{esc(league['name'])}</a> › {esc(home)} v {esc(away)}</p>
     <div style="--lc:{esc(league['color'])}">
       <div class="mp-head">
         <div>
@@ -337,6 +337,53 @@ def match_page(a, league, fetched, others):
     return page(title, desc, url, body, "../")
 
 
+def league_slug(league):
+    return slug(league["name"])
+
+
+def league_page(league, items, fetched):
+    name = league["name"]
+    rows = []
+    for a in items:
+        cells = []
+        for i, b in enumerate(a["best"]):
+            badge = f' <span class="vbadge">+{pct(b["edge"], 0)}</span>' if is_value(a, i) else ""
+            cells.append(f'<td><b>{b["price"]:.2f}</b>{badge}<small>{esc(b["books"][0]["title"])}</small></td>')
+        rows.append(f'<tr><td class="lt-when">{when(a["kickoff"])}</td>'
+                    f'<td class="lt-match"><a href="../match/{a["slug"]}.html">{esc(a["names"][0])} v {esc(a["names"][2])}</a></td>'
+                    f'{"".join(cells)}<td class="muted">{pct(a["payout"], 1)}</td></tr>')
+    values = sum(1 for a in items for i in range(3) if is_value(a, i))
+    others = " · ".join(f'<a href="{league_slug(l)}.html">{esc(l["name"])}</a>' for l in LEAGUES if l is not league)
+    if items:
+        intro = (f"Best prices from {max(len(a['books']) for a in items)} UK bookmakers and exchanges on the next "
+                 f"{len(items)} {esc(name)} matches. "
+                 + (f"{values} price{'s are' if values != 1 else ' is'} currently above our fair price (marked with a green badge). "
+                    if values else "No prices are far enough above our fair price to count as value right now. ")
+                 + "Choose a match to compare every bookmaker.")
+        table = f"""<section class="mp-card">
+        <table class="books league-table">
+          <thead><tr><th>Kick-off (UK)</th><th>Match</th><th>Home</th><th>Draw</th><th>Away</th><th>Payout</th></tr></thead>
+          <tbody>{''.join(rows)}</tbody>
+        </table>
+        <p class="muted" style="margin-top:10px">Best decimal odds and the bookmaker offering them. Payout is what you'd get back on average per £100 by taking the best price on every result. Odds checked {when(fetched)} UK time; always check the price with the bookmaker before you bet.</p>
+      </section>"""
+    else:
+        intro = f"There are no {esc(name)} matches with odds right now. New fixtures appear here as soon as bookmakers price them."
+        table = ""
+    body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../matches.html">All matches</a> › {esc(name)}</p>
+    <div style="--lc:{esc(league['color'])}">
+      <div class="mp-head"><div><span class="mp-lg">{esc(name)}</span><h1>{esc(name)} odds</h1>
+        <div class="mp-meta">{intro}</div></div></div>
+      {table}
+      <section class="mp-card"><h2>Other competitions</h2><p style="margin:0">{others}</p></section>
+      <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
+    </div>"""
+    desc = (f"Compare {name} odds from UK bookmakers: the best price on every result for the next {len(items)} matches, "
+            f"plus value bets. Updated twice a day.") if items else f"Compare {name} odds from UK bookmakers. Updated twice a day."
+    return page(f"{name} odds: best prices for every match | {SITE_NAME}", desc,
+                f"{SITE_URL}league/{league_slug(league)}.html", body, "../")
+
+
 def matches_page(by_league, total):
     blocks = []
     for league, items in by_league:
@@ -345,7 +392,7 @@ def matches_page(by_league, total):
         lis = "".join(f'<li><a href="match/{a["slug"]}.html"><span>{esc(a["names"][0])} v {esc(a["names"][2])}</span>'
                       f'<small>{when(a["kickoff"])}</small></a></li>' for a in items)
         blocks.append(f'<section class="mp-card lg-block" id="{esc(league["key"])}" style="--lc:{esc(league["color"])}">'
-                      f'<h2>{esc(league["name"])} odds</h2><ul class="mp-list">{lis}</ul></section>')
+                      f'<h2><a href="league/{league_slug(league)}.html">{esc(league["name"])} odds</a></h2><ul class="mp-list">{lis}</ul></section>')
     body = f"""    <p class="crumbs"><a href="./">Home</a> › All matches</p>
     <div class="mp-head"><div><h1>Football odds for every match</h1>
       <div class="mp-meta">{total} upcoming matches. Choose one to compare every bookmaker's price.</div></div></div>
@@ -384,6 +431,10 @@ def main():
             (match_dir / f"{a['slug']}.html").write_text(match_page(a, league, fetched, others), encoding="utf-8")
             sitemap.append((f"{SITE_URL}match/{a['slug']}.html", fetched))
         by_league.append((league, items))
+        league_dir = OUT / "league"
+        league_dir.mkdir(exist_ok=True)
+        (league_dir / f"{league_slug(league)}.html").write_text(league_page(league, items, fetched), encoding="utf-8")
+        sitemap.append((f"{SITE_URL}league/{league_slug(league)}.html", fetched))
         total += len(items)
         if items:
             newest = max(newest or fetched, fetched)
@@ -391,7 +442,7 @@ def main():
 
     today = (newest or NOW).date().isoformat()
     urls = [(SITE_URL, today), (f"{SITE_URL}matches.html", today)]
-    urls += [(f"{SITE_URL}{p}", None) for p in ("about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
+    urls += [(f"{SITE_URL}{p}", None) for p in ("how-odds-work.html", "about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
     urls += [(u, d.date().isoformat()) for u, d in sitemap]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, d in urls:
@@ -399,7 +450,7 @@ def main():
     xml.append("</urlset>")
     (OUT / "sitemap.xml").write_text("\n".join(xml) + "\n", encoding="utf-8")
     # Static pages use %SITE_URL% for addresses that must be absolute (link previews, 404 page).
-    for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "404.html"):
+    for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "how-odds-work.html", "404.html"):
         p = OUT / f
         if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
             p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL), encoding="utf-8")
