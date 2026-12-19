@@ -439,3 +439,9 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; color: var(--muted
 .offer-terms { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 .offers-sec { margin-top: 18px; }
 .offers-sec h2 { margin: 0 0 4px; }
+
+/* guides hub */
+.guide-list{list-style:none;padding:0;display:grid;gap:12px}
+.guide-list li{padding:12px 14px;border:1px solid var(--line,rgba(127,127,127,.25));border-radius:10px}
+.guide-list small{opacity:.8}
+

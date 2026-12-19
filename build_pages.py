@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:  # betting guides (guides/*.html)
+    import guides
+except Exception:
+    guides = None
+
 try:  # optional: per-match share images need Pillow
     import share_images
 except Exception:
@@ -225,7 +230,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -470,6 +475,11 @@ def main():
     today = (newest or NOW).date().isoformat()
     urls = [(SITE_URL, today), (f"{SITE_URL}matches.html", today)]
     urls += [(f"{SITE_URL}{p}", None) for p in ("offers.html", "how-odds-work.html", "about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
+    if guides:
+        try:
+            urls += [(u, None) for u in guides.build(sys.modules[__name__], OUT)]
+        except Exception as e:  # a guide problem must never stop the odds update
+            print("guides skipped:", e)
     urls += [(u, d.date().isoformat()) for u, d in sitemap]
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, d in urls:
