@@ -51,7 +51,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp *.html *.css *.js _site/
+          cp *.html *.css *.js *.png _site/
           if [ -d data ]; then cp -r data _site/; fi
 
       - name: Build match pages and sitemap
