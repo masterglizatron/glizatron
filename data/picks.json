@@ -18,7 +18,9 @@
    "fair": 0.3156,
    "edge": 0.0099,
    "books": 21,
-   "result": null
+   "result": "lost",
+   "checked": 1797785978,
+   "score": "2-2"
   }
  ]
 }
