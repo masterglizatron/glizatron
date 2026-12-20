@@ -16,8 +16,10 @@ from datetime import datetime, timedelta, UTC
 
 STAKE = 10  # the record shows profit or loss at this stake per pick
 X_URL = "https://x.com/Pitchsideodds"
-FOLLOW = (f'<p class="follow-x"><a href="{X_URL}" target="_blank" rel="noopener me">Follow <b>@Pitchsideodds</b> on X</a>'
-          ' for the Bet of the Weekend every Friday and the result every Monday.</p>')
+TG_URL = "https://t.me/pitchsideodds"
+FOLLOW = (f'<p class="follow-x">Get the Bet of the Weekend every Friday and the result every Monday: follow '
+          f'<a href="{X_URL}" target="_blank" rel="noopener me"><b>@Pitchsideodds</b> on X</a> or join us '
+          f'<a href="{TG_URL}" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>')
 
 MIN_BOOKS = 8
 MIN_ODDS, MAX_ODDS = 1.40, 7.00
