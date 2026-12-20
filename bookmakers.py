@@ -86,7 +86,7 @@ def build(bp, out_dir, by_league, fetched):
     ex_list = []
     for st in stats.values():
         n = len(st["payouts"])
-        if n < 3:
+        if n < 1:
             continue
         row = {
             "key": st["key"],

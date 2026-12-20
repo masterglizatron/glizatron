@@ -348,7 +348,8 @@ def match_page(a, league, fetched, others):
         link = aff or bk["page"]
         rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
         bet = f'<a class="go sm" href="{esc(link)}" target="_blank" rel="{rel}">Visit</a>' if link else ""
-        rows.append(f'<tr><td>{esc(bk["title"])}{ex_tag(bk)}</td>{"".join(cells)}'
+        bk_label = f'<a href="../bookmakers/{slug(bk["title"])}.html">{esc(bk["title"])}</a>' if bookmakers else esc(bk["title"])
+        rows.append(f'<tr><td>{bk_label}{ex_tag(bk)}</td>{"".join(cells)}'
                     f'<td class="muted">{pct(1 / (1 + bk["margin"]))}</td><td>{bet}</td></tr>')
     fair_label = "exchange midpoint" if a["fair_from_exchange"] else "margins removed"
     rows.append(f'<tr class="fair"><td>Fair price ({fair_label})</td>'
@@ -387,7 +388,8 @@ def match_page(a, league, fetched, others):
         <p class="muted" style="margin-top:10px">Decimal odds. Exchange prices (EX) are shown after the exchange's commission. Prices change quickly: always check the price on the bookmaker's site before you bet.</p>
       </section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
-      {f'<section class="mp-card"><p style="margin:0">Team odds: <a href="../team/{slug(home)}.html">{esc(home)} odds</a> · <a href="../team/{slug(away)}.html">{esc(away)} odds</a></p></section>' if teams else ''}
+      {f'<section class="mp-card"><p style="margin:0">Team odds: <a href="../team/{slug(home)}.html">{esc(home)} odds</a> · <a href="../team/{slug(away)}.html">{esc(away)} odds</a> · <a href="../calculators/acca-calculator.html">Acca calculator</a> · <a href="../bookmaker-margins.html">Bookmaker margins</a></p></section>' if teams else ''}
+      <section class="nl-box" data-newsletter></section>
       {f'<section class="mp-card"><h2>More {esc(league["name"])} odds</h2><ul class="mp-list">{more}</ul></section>' if more else ''}
       <section class="mp-card">
         <p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget, never chase losses, and remember that betting isn't a way to make money. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p>
@@ -448,7 +450,8 @@ def league_page(league, items, fetched):
         <div class="mp-meta">{intro}</div></div></div>
       {table}
       {team_links}
-      <section class="mp-card"><h2>Other competitions</h2><p style="margin:0">{others}</p></section>
+      <section class="mp-card"><h2>Other competitions &amp; tools</h2><p style="margin:0">{others}</p><p style="margin:8px 0 0"><a href="../best-bets.html">Best bets</a> · <a href="../bookmaker-margins.html">UK bookmaker margins</a> · <a href="../bookmakers/">Bookmaker reviews</a> · <a href="../calculators/">Free betting calculators</a></p></section>
+      <section class="nl-box" data-newsletter></section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
     </div>"""
