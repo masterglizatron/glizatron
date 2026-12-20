@@ -72,15 +72,24 @@ jobs:
         if: steps.fetch.outputs.publish != 'false'
         run: python build_pages.py _site
 
-      # Keeps the team list and the locked Bet of the Weekend (data/picks.json) that the build wrote.
-      # Runs after site changes too, so a pick locked by that build is kept for the track record.
+      # Auto-posts Friday Bet of the Weekend locks, settled results, sure bets and strong value prices
+      # to @pitchsideodds on Telegram (capped at 2 alerts/day; deduplicated in data/tg_sent.json).
+      - name: Auto-post new picks and value alerts to Telegram
+        if: steps.fetch.outputs.publish != 'false' && github.event_name != 'push'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: "@pitchsideodds"
+        run: python telegram_post.py
+
+      # Keeps the team list, locked Bet of the Weekend (data/picks.json) and Telegram sent log.
       - name: Save the team list and picks
         if: steps.fetch.outputs.publish != 'false'
         continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for f in data/teams.json data/picks.json; do [ -f "$f" ] && git add "$f"; done
+          for f in data/teams.json data/picks.json data/tg_sent.json; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet || { git commit -m "Update team list and picks" && { git pull --rebase -q origin main || true; } && git push origin HEAD:main; }
 
       - uses: actions/configure-pages@v6
