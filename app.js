@@ -455,7 +455,9 @@
         <p class="note">Each pick at its best price. Tap <b>Bet</b> to open that bookmaker; we don't place bets, so check the price there before you confirm.</p>`;
     }
     // Accumulator: must be placed with one bookmaker, so compare bookmakers that price every pick.
-    const keys = sels[0].a.books.map(b => b.key).filter(k => sels.every(s => s.a.books.some(b => b.key === k)));
+    // Betting exchanges are left out: they don't offer accumulators on these markets.
+    const keys = sels[0].a.books.filter(b => !b.commission).map(b => b.key)
+      .filter(k => sels.every(s => s.a.books.some(b => b.key === k)));
     const combos = keys.map(k => ({ key: k, title: BOOKS[k], price: sels.reduce((p, s) => p * s.a.books.find(b => b.key === k).prices[s.i], 1) }))
       .sort((x, y) => y.price - x.price);
     if (!combos.length) return `<p class="note">No single bookmaker prices all of these picks. Remove one to build an accumulator.</p>`;
