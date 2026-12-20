@@ -44,6 +44,16 @@ try:  # betting calculators (calculators/*.html)
 except Exception:
     calculators = None
 
+try:  # live UK bookmaker margins league table (bookmaker-margins.html)
+    import bookmakers
+except Exception:
+    bookmakers = None
+
+try:  # free embeddable football odds widget (widget.html + widget-frame.html)
+    import widget
+except Exception:
+    widget = None
+
 try:  # optional: per-match share images need Pillow
     import share_images
 except Exception:
@@ -263,7 +273,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}calculators/">Calculators</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}bookmaker-margins.html">Bookmaker margins</a></li><li><a href="{root}calculators/">Calculators</a></li><li><a href="{root}widget.html">Free widget</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li><li><a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">Follow us on X</a></li><li><a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -545,6 +555,16 @@ def main():
             urls += [(u, None) for u in calculators.build(sys.modules[__name__], OUT)]
         except Exception as e:  # a calculator problem must never stop the odds update
             print("calculators skipped:", e)
+    if bookmakers:
+        try:
+            urls.append((bookmakers.build(sys.modules[__name__], OUT, by_league, newest or NOW), today))
+        except Exception as e:  # never stops the odds update
+            print("bookmaker margins skipped:", e)
+    if widget:
+        try:
+            urls.append((widget.build(sys.modules[__name__], OUT, by_league, newest or NOW), today))
+        except Exception as e:  # never stops the odds update
+            print("widget skipped:", e)
     if teams:
         try:
             urls += teams.build(sys.modules[__name__], OUT, by_league, newest or NOW)
