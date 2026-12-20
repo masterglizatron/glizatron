@@ -21,12 +21,19 @@ window.ODDS_CONFIG = {
     cloudflareToken: "a80bf6bd8ff542ac86efb92534cebe5f"
   },
 
-  // Weekly Friday newsletter sign-up box (shown across the site).
+  // Monthly newsletter sign-up box & Account opt-in (shown across the site).
   // Paste a free Buttondown, Beehiiv, MailerLite or Substack embed/form URL into actionUrl
   // to collect subscribers directly; leave empty to use a one-click email fallback to owner.email.
   newsletter: {
     actionUrl: "",
     provider: ""
+  },
+
+  // Optional free Supabase backend for multi-user cross-device accounts, newsletter list & live
+  // shared Community Bets feed. Leave empty to run purely in the visitor's browser (zero server).
+  backend: {
+    supabaseUrl: "",
+    supabaseAnonKey: ""
   },
 
   // Free key from https://the-odds-api.com. Leave empty to show sample data.

@@ -16,7 +16,7 @@
   const LEAGUE_COLOR = Object.fromEntries(CFG.leagues.map(l => [l.key, l.color || "#8a94c8"]));
   const dot = k => `<i class="dot" style="--c:${esc(LEAGUE_COLOR[k] || "#8a94c8")}"></i>`;
   const lgTag = k => `<span class="lg">${dot(k)}${esc(LEAGUE_NAME[k])}</span>`;
-  const VIEWS = [["matches", "Matches"], ["value", "Value bets"], ["dropping", "Dropping odds"], ["arbs", "Sure bets"], ["books", "Bookmakers"], ["mybets", "My bets"]];
+  const VIEWS = [["matches", "Matches"], ["value", "Value bets"], ["dropping", "Dropping odds"], ["arbs", "Sure bets"], ["community", "Community"], ["mybets", "My bets"], ["books", "Bookmakers"]];
   const DROP_MIN = 0.05;
   const COMMISSION = CFG.exchangeCommission || {};
   const bookName = (key, title) => (CFG.bookmakerNames || {})[key] || title;
@@ -31,6 +31,9 @@
     myBooks: LS.get("myBooks", null),       // null = every bookmaker
     favTeams: LS.get("favTeams", []),       // pinned favourite clubs
     myBets: LS.get("myBets", []),           // private local bet tracker
+    commBets: LS.get("commBets", []),       // customer-posted community bets
+    commDraft: null,                        // prefill when posting from bet slip
+    officialPicks: [],                      // Pitchside Odds locked picks from data/picks.json
     slip: LS.get("slip", []),               // [{id, i}]
     slipMode: "single",
     stake: LS.get("stake", 10),
@@ -90,6 +93,10 @@
     });
     BOOKS = {};
     for (const d of Object.values(state.leagues)) for (const ev of d.events) for (const b of ev.bookmakers || []) BOOKS[b.key] = bookName(b.key, b.title);
+    try {
+      const pr = await fetch("data/picks.json", { cache: "no-store" });
+      if (pr.ok) { const pj = await pr.json(); state.officialPicks = Array.isArray(pj.picks) ? pj.picks : []; }
+    } catch {}
     state.loading = false;
     recompute(); render();
   }
@@ -239,7 +246,8 @@
   function renderNav() {
     const list = scoped();
     const openBets = state.myBets.filter(b => b.status === "open").length;
-    const counts = { value: valueItems(list).length, dropping: dropItems(list).length, arbs: list.filter(a => a.isArb).length, mybets: openBets };
+    const commCount = state.commBets.length + state.officialPicks.length;
+    const counts = { value: valueItems(list).length, dropping: dropItems(list).length, arbs: list.filter(a => a.isArb).length, community: commCount, mybets: openBets };
     $("#views").innerHTML = VIEWS.map(([k, label]) =>
       `<button data-act="view" data-view="${k}" class="${state.view === k ? "on" : ""}">${label}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</button>`).join("");
   }
@@ -266,7 +274,12 @@
       <button class="mybooks" data-act="books-modal">
         <span>${state.myBooks ? `${state.myBooks.length} of ${total}` : `All ${total}`} bookmakers</span><span class="edit">Edit</span>
       </button>
-      <p class="side-note">Only show prices from bookmakers you have accounts with.</p>`;
+      <p class="side-note">Only show prices from bookmakers you have accounts with.</p>
+      <h4>Official channels</h4>
+      <div class="ch-box">
+        <a class="ch-link" href="https://t.me/pitchsideodds" target="_blank" rel="noopener me"><span>Telegram</span><small>t.me/pitchsideodds ↗</small></a>
+        <a class="ch-link" href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me"><span>X (Twitter)</span><small>@Pitchsideodds ↗</small></a>
+      </div>`;
   }
 
   function renderBanner() {
@@ -447,6 +460,72 @@
       </tr>`).join("")}</tbody></table></div>`;
   }
 
+  function viewCommunity() {
+    const prof = (window.PO_ACCOUNT && window.PO_ACCOUNT.get()) || null;
+    const draft = state.commDraft || {};
+    const intro = `<div class="intro"><h2>Community bets</h2><p>Share your match picks or weekend accas with their best UK price and reasoning. 18+ only — opinions and price comparisons, never tips.</p></div>`;
+    const composer = `<form class="comm-form" id="comm-post-form">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <b>${prof ? `Posting as @${esc(prof.handle)}` : "Post your bet"}</b>
+        ${prof ? `<button type="button" class="link" data-act="open-account" style="font-size:12.5px">Edit profile</button>` : `<button type="button" class="link" data-act="open-account" style="font-size:12.5px">Create free account first →</button>`}
+      </div>
+      <div class="comm-form-grid">
+        <input id="cm-sel" value="${esc(draft.sel || "")}" placeholder="Your bet (e.g. Arsenal to win / 4-fold acca)" maxlength="120" required>
+        <input id="cm-match" value="${esc(draft.match || "")}" placeholder="Match / matches" maxlength="120">
+        <input id="cm-odds" value="${esc(draft.odds || "")}" inputmode="decimal" placeholder="Odds (e.g. 2.50)" required>
+        <input id="cm-book" value="${esc(draft.book || "")}" placeholder="Bookmaker (e.g. Coral)" maxlength="40">
+      </div>
+      <textarea id="cm-reason" placeholder="Why do you like this price? (optional — no 'guaranteed', 'risk-free' or 'lock' claims)" maxlength="320"></textarea>
+      <div id="cm-err" class="bad" style="font-size:12.5px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="muted" style="font-size:12px">18+ · Please gamble responsibly. You can also click <b>Post to Community</b> in your bet slip.</span>
+        <button type="submit" class="btn">Post bet</button>
+      </div>
+    </form>`;
+
+    const officialCards = [...state.officialPicks].reverse().map(p => {
+      const resBadge = p.result ? ` · ${p.result.toUpperCase()}${p.score ? " " + p.score : ""}` : " · Live pick";
+      return `<article class="comm-card official">
+        <div class="comm-top">
+          <div class="comm-user"><span class="comm-av">PO</span><div><b>Pitchside Odds</b> <span class="muted">@Pitchsideodds</span> <span class="comm-badge">Official Bet of the Weekend${esc(resBadge)}</span></div></div>
+          <span class="muted" style="font-size:12px">${esc((p.locked || "").slice(0, 10))}</span>
+        </div>
+        <div class="comm-pick">
+          <div><b>${esc(p.selection)}</b><div class="muted" style="font-size:12.5px">${esc(p.home)} v ${esc(p.away)} · ${esc(p.league)}</div></div>
+          <div style="text-align:right"><span class="comm-odds">${odds(p.price)}</span><div class="muted" style="font-size:12px">${esc(p.book)}</div></div>
+        </div>
+        <p class="comm-reason">Picked strictly by the numbers (${p.books} UK bookmakers compared; market implied chance ~${Math.round(p.fair * 100)}%). Every official pick stays on our <a href="best-bets.html#record">public track record</a>.</p>
+        <div class="comm-foot"><span>18+ · Price estimate, not a tip</span><div class="comm-acts"><a class="comm-btn" href="best-bets.html" style="text-decoration:none">Track record →</a></div></div>
+      </article>`;
+    });
+
+    const userCards = state.commBets.map(c => {
+      const shareTxt = encodeURIComponent(`${c.sel} at ${c.odds.toFixed(2)}${c.book ? " (" + c.book + ")" : ""}${c.reason ? " — " + c.reason : ""} via @Pitchsideodds https://pitchsideodds.com/ 18+ Gamble responsibly`);
+      return `<article class="comm-card">
+        <div class="comm-top">
+          <div class="comm-user"><span class="comm-av">${esc((c.name || c.handle || "U")[0])}</span><div><b>${esc(c.name || c.handle)}</b> <span class="muted">@${esc(c.handle || "member")}</span></div></div>
+          <span class="muted" style="font-size:12px">${esc(c.date || "")}</span>
+        </div>
+        <div class="comm-pick">
+          <div><b>${esc(c.sel)}</b>${c.match ? `<div class="muted" style="font-size:12.5px">${esc(c.match)}</div>` : ""}</div>
+          <div style="text-align:right"><span class="comm-odds">${odds(c.odds)}</span>${c.book ? `<div class="muted" style="font-size:12px">${esc(c.book)}</div>` : ""}</div>
+        </div>
+        ${c.reason ? `<p class="comm-reason">${esc(c.reason)}</p>` : ""}
+        <div class="comm-foot">
+          <span>18+ · Community member pick</span>
+          <div class="comm-acts">
+            <button type="button" class="comm-btn${c.liked ? " on" : ""}" data-act="comm-like" data-cid="${esc(c.id)}">👍 Backed (${c.likes || 1})</button>
+            <a class="comm-btn" href="https://x.com/intent/tweet?text=${shareTxt}" target="_blank" rel="noopener" style="text-decoration:none">Share to X</a>
+            <button type="button" class="comm-btn" data-act="comm-del" data-cid="${esc(c.id)}">Delete</button>
+          </div>
+        </div>
+      </article>`;
+    });
+
+    const allCards = [...userCards, ...officialCards].join("");
+    return intro + composer + (allCards ? `<div class="comm-list">${allCards}</div>` : empty("No community bets posted yet — share the first pick above."));
+  }
+
   function viewMyBets() {
     const bets = state.myBets;
     let staked = 0, settledPnl = 0, won = 0, lost = 0, openN = 0;
@@ -498,9 +577,9 @@
   const empty = msg => `<div class="empty">${msg}</div>`;
 
   function renderContent() {
-    if (state.loading && state.view !== "mybets") { $("#content").innerHTML = `<div class="skeleton">${"<div></div>".repeat(6)}</div>`; return; }
+    if (state.loading && state.view !== "mybets" && state.view !== "community") { $("#content").innerHTML = `<div class="skeleton">${"<div></div>".repeat(6)}</div>`; return; }
     const list = scoped();
-    const v = { matches: viewMatches, value: viewValue, dropping: viewDropping, arbs: viewArbs, books: viewBooks, mybets: viewMyBets }[state.view];
+    const v = { matches: viewMatches, value: viewValue, dropping: viewDropping, arbs: viewArbs, community: viewCommunity, mybets: viewMyBets, books: viewBooks }[state.view];
     $("#content").innerHTML = v(list);
     $("#sort-wrap").style.display = state.view === "matches" ? "" : "none";
   }
@@ -558,7 +637,10 @@
         }).join("")}</div>
         <label class="stake">Stake ${state.slipMode === "acca" && n >= 2 ? "" : "per bet"} <span>£<input type="number" id="slip-stake" min="0" step="1" value="${esc(state.stake)}"></span></label>
         <div id="slip-calc">${slipCalc()}</div>
-        <button class="btn-save-bet" data-act="log-slip">Save to My bets</button>`}
+        <div class="slip-acts">
+          <button class="btn-save-bet" data-act="log-slip">Save to My bets</button>
+          <button class="btn-save-bet" data-act="share-slip-comm">Post to Community</button>
+        </div>`}
         <p class="slip-foot">18+ · Please gamble responsibly</p>
       </div>`;
   }
@@ -628,6 +710,29 @@
     LS.set("myBets", state.myBets);
     state.view = "mybets";
   }
+  function prefillCommunityFromSlip() {
+    const sels = slipSels().filter(s => s.a);
+    if (!sels.length) return;
+    if (state.slipMode === "acca" && sels.length >= 2) {
+      const keys = sels[0].a.books.filter(b => !b.commission).map(b => b.key)
+        .filter(k => sels.every(s => s.a.books.some(b => b.key === k)));
+      const combos = keys.map(k => ({ title: BOOKS[k], price: sels.reduce((p, s) => p * s.a.books.find(b => b.key === k).prices[s.i], 1) }))
+        .sort((x, y) => y.price - x.price);
+      if (combos.length) {
+        state.commDraft = {
+          sel: `${sels.length}-fold acca: ${sels.map(s => selName(s.a, s.i)).join(" + ")}`,
+          match: sels.map(s => fixture(s.a)).join(" · "),
+          odds: combos[0].price.toFixed(2),
+          book: combos[0].title
+        };
+      }
+    } else {
+      const s = sels[0], b = s.a.best[s.i];
+      state.commDraft = { sel: selName(s.a, s.i), match: fixture(s.a), odds: b.price.toFixed(2), book: b.books[0].title };
+    }
+    state.view = "community";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; }
 
   // ================= render =================
@@ -673,6 +778,18 @@
         closeModal(); break;
       }
       case "log-slip": logSlipToMyBets(); break;
+      case "share-slip-comm": prefillCommunityFromSlip(); break;
+      case "open-account": if (window.PO_ACCOUNT) window.PO_ACCOUNT.open(); return;
+      case "comm-like": {
+        const c = state.commBets.find(x => x.id === d.cid);
+        if (c) { c.liked = !c.liked; c.likes = (c.likes || 1) + (c.liked ? 1 : -1); LS.set("commBets", state.commBets); }
+        break;
+      }
+      case "comm-del": {
+        state.commBets = state.commBets.filter(x => x.id !== d.cid);
+        LS.set("commBets", state.commBets);
+        break;
+      }
       case "bet-status": {
         const b = state.myBets.find(x => x.id === d.bid);
         if (b) { b.status = d.st; LS.set("myBets", state.myBets); }
@@ -718,6 +835,32 @@
     if (e.target.id === "arb-stake") { state.arbStake = Math.max(1, +e.target.value || 100); renderContent(); }
   });
   document.addEventListener("submit", e => {
+    if (e.target.id === "comm-post-form") {
+      e.preventDefault();
+      const prof = (window.PO_ACCOUNT && window.PO_ACCOUNT.get()) || null;
+      if (!prof || !prof.handle) { if (window.PO_ACCOUNT) window.PO_ACCOUNT.open(); return; }
+      const sel = ($("#cm-sel")?.value || "").trim();
+      const match = ($("#cm-match")?.value || "").trim();
+      const o = parseFloat($("#cm-odds")?.value || "");
+      const book = ($("#cm-book")?.value || "").trim();
+      const reason = ($("#cm-reason")?.value || "").trim();
+      const err = $("#cm-err");
+      if (!sel || !isFinite(o) || o <= 1) { if (err) err.textContent = "Enter a bet selection and valid decimal odds above 1.00."; return; }
+      if (/risk[- ]?free|guarantee|easy money|free money|sure thing|\bbanker\b|\block\b/i.test(sel + " " + reason)) {
+        if (err) err.textContent = "Please avoid wording like 'guaranteed', 'risk-free', 'banker' or 'lock' (UK safer-gambling rules).";
+        return;
+      }
+      state.commBets.unshift({
+        id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name: prof.name, handle: prof.handle, sel, match, odds: +o.toFixed(2), book, reason,
+        likes: 1, liked: true,
+        date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+      });
+      state.commDraft = null;
+      LS.set("commBets", state.commBets);
+      render();
+      return;
+    }
     if (e.target.id !== "bet-add-form") return;
     e.preventDefault();
     const sel = ($("#mb-sel")?.value || "").trim();
@@ -734,6 +877,11 @@
     render();
   });
 
+  window.addEventListener("po:profile", () => {
+    state.fmt = LS.get("fmt", state.fmt);
+    state.favTeams = LS.get("favTeams", state.favTeams);
+    render();
+  });
   document.querySelectorAll(".site-name").forEach(el => el.textContent = CFG.siteName);
   $("#threshold").textContent = pct(CFG.valueThreshold);
   setInterval(() => { if (!state.loading) { renderBanner(); } }, 60e3);

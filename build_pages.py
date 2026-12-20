@@ -248,7 +248,7 @@ def page(title, description, canonical, body, root, image=None):
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#2f4cff">
+  <meta name="theme-color" content="#0f172a">
   <link rel="icon" href="{ICON}">
   <link rel="apple-touch-icon" href="{root}icon-180.png">
   <link rel="manifest" href="{root}manifest.webmanifest">
@@ -264,6 +264,7 @@ def page(title, description, canonical, body, root, image=None):
       <a class="brand" href="{root}"><span class="logo" aria-hidden="true"></span><span>{esc(SITE_NAME)}</span></a>
       <nav class="top-links" aria-label="Site">
         <a href="{root}">Odds</a><a href="{root}best-bets.html">Best bets</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}calculators/">Calculators</a><a href="{root}guides/">Guides</a>
+        <button class="acct-btn" data-account-btn>Sign in</button>
         <button class="icon-btn" data-theme-toggle aria-label="Switch light or dark mode" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3Z"/></svg></button>
       </nav>
     </div>
@@ -593,8 +594,8 @@ def main():
         "start_url": "./",
         "scope": "./",
         "display": "standalone",
-        "background_color": "#0a1230",
-        "theme_color": "#2f4cff",
+        "background_color": "#0b1016",
+        "theme_color": "#0f172a",
         "icons": [
             {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
             {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},

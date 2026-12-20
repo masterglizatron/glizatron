@@ -81,35 +81,168 @@
       box.dataset.nlInit = "1";
       box.innerHTML = `
         <div class="nl-head">
-          <h3>Free Friday email: Bet of the Weekend &amp; best UK prices</h3>
-          <p>One short email every Friday morning: our locked Bet of the Weekend, Monday's public track record, and the week's sharpest UK bookmaker margins. No spam, unsubscribe any time.</p>
+          <h3>Free Monthly Newsletter: margins report, track record &amp; big-event odds</h3>
+          <p>One clean monthly roundup: which UK bookmakers paid out the most, our full Bet of the Weekend track record, and upcoming big fixtures. No spam, unsubscribe any time.</p>
         </div>
         <form class="nl-form"${action ? ` action="${escH(action)}" method="post" target="_blank"` : ""}>
-          <input type="email" name="email" placeholder="you@example.com" aria-label="Email address for weekly newsletter" required autocomplete="email">
+          <input type="email" name="email" placeholder="you@example.com" aria-label="Email address for monthly newsletter" required autocomplete="email">
           <button type="submit" class="go">Subscribe free</button>
         </form>
-        <p class="nl-msg muted" aria-live="polite">18+ only · Please gamble responsibly. Prefer instant updates? Join <a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a> or follow <a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">@Pitchsideodds</a>.</p>`;
+        <p class="nl-msg muted" aria-live="polite">18+ only · Please gamble responsibly. For weekly picks, follow <a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">@Pitchsideodds on X</a> or join <a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a>.</p>`;
       const form = box.querySelector("form");
       const msg = box.querySelector(".nl-msg");
       form.addEventListener("submit", e => {
         const val = (form.querySelector("input").value || "").trim();
         if (!val || !val.includes("@")) { e.preventDefault(); return; }
         if (action) {
-          msg.textContent = "Thanks — check your inbox to confirm your Friday email subscription.";
+          msg.textContent = "Thanks — check your inbox to confirm your monthly newsletter subscription.";
           return;
         }
         e.preventDefault();
-        const subj = encodeURIComponent("Subscribe to Pitchside Odds Weekly");
-        const body = encodeURIComponent(`Please add ${val} to the free Pitchside Odds Friday newsletter.\n\n(18+ confirmed)`);
+        const subj = encodeURIComponent("Subscribe to Pitchside Odds Monthly Newsletter");
+        const body = encodeURIComponent(`Please add ${val} to the free Pitchside Odds monthly newsletter.\n\n(18+ confirmed)`);
         location.href = `mailto:${emailTo}?subject=${subj}&body=${body}`;
-        msg.innerHTML = `Opening your email app to confirm <b>${escH(val)}</b> — or email <a href="mailto:${escH(emailTo)}">${escH(emailTo)}</a> directly. You can also get every pick on <a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a>.`;
+        msg.innerHTML = `Opening your email app to confirm <b>${escH(val)}</b> — or email <a href="mailto:${escH(emailTo)}">${escH(emailTo)}</a> directly.`;
       });
+    });
+  }
+
+  // ---- Member Account (free profile + Monthly Newsletter opt-in, works on every page) ----
+  const getProfile = () => { try { return JSON.parse(localStorage.getItem("ob_profile") || "null"); } catch { return null; } };
+  const saveProfile = p => {
+    try {
+      if (p) localStorage.setItem("ob_profile", JSON.stringify(p));
+      else localStorage.removeItem("ob_profile");
+    } catch {}
+    window.dispatchEvent(new CustomEvent("po:profile", { detail: p }));
+  };
+
+  function updateAccountButtons() {
+    const p = getProfile();
+    document.querySelectorAll("[data-account-btn]").forEach(btn => {
+      if (p && p.handle) {
+        btn.classList.add("in");
+        btn.innerHTML = `<span class="acct-av">${escH((p.name || p.handle)[0] || "P")}</span><span>@${escH(p.handle)}</span>`;
+        btn.title = `Signed in as @${p.handle} — click to manage account`;
+      } else {
+        btn.classList.remove("in");
+        btn.innerHTML = `<span>Sign in</span>`;
+        btn.title = "Create a free Pitchside Odds account";
+      }
+    });
+  }
+
+  function openAccountModal() {
+    let modal = document.getElementById("po-acct-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "po-acct-modal";
+      modal.className = "modal";
+      document.body.appendChild(modal);
+      modal.addEventListener("click", e => { if (e.target === modal) modal.hidden = true; });
+    }
+    const p = getProfile() || {};
+    const fmt = (() => { try { return JSON.parse(localStorage.getItem("ob_fmt") || '"dec"'); } catch { return "dec"; } })();
+    const emailTo = (CFG.owner || {}).email || "hello@pitchsideodds.com";
+    const nlAction = /^https:\/\//.test((CFG.newsletter || {}).actionUrl || "") ? CFG.newsletter.actionUrl : "";
+
+    modal.hidden = false;
+    modal.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="po-acct-title">
+      <div class="sheet-head">
+        <h3 id="po-acct-title">${p.handle ? "Your Pitchside Odds account" : "Create your free account"}</h3>
+        <button class="x" type="button" data-po-close aria-label="Close">×</button>
+      </div>
+      <p class="note">${p.handle ? "Manage your profile, favourite club, odds format and monthly newsletter preference." : "Personalise your odds board, post bets to the Community feed, and optionally join our free Monthly Newsletter. 18+ only."}</p>
+      <form class="acct-form" id="po-acct-form">
+        <div class="acct-row">
+          <label>Display name<input type="text" id="pa-name" value="${escH(p.name || "")}" placeholder="e.g. Jake" maxlength="32" required></label>
+          <label>Handle (shown on Community bets)<input type="text" id="pa-handle" value="${escH(p.handle || "")}" placeholder="e.g. jake_b" maxlength="24" required></label>
+        </div>
+        <div class="acct-row">
+          <label>Email (for monthly newsletter)<input type="email" id="pa-email" value="${escH(p.email || "")}" placeholder="you@example.com"></label>
+          <label>Favourite club (optional)<input type="text" id="pa-club" value="${escH(p.club || "")}" placeholder="e.g. Arsenal" maxlength="40"></label>
+        </div>
+        <label>Preferred odds format
+          <select id="pa-fmt">
+            <option value="dec"${fmt !== "frac" ? " selected" : ""}>Decimal (2.50)</option>
+            <option value="frac"${fmt === "frac" ? " selected" : ""}>Fractional (6/4)</option>
+          </select>
+        </label>
+        <label class="acct-check">
+          <input type="checkbox" id="pa-nl"${p.newsletter ? " checked" : ""}>
+          <span><b>Subscribe to our free Monthly Newsletter</b><br><small class="muted">One clean email a month: UK bookmaker margins report, Bet of the Weekend track record &amp; major fixtures. Unsubscribe any time.</small></span>
+        </label>
+        <div id="pa-status" class="muted" style="font-size:12.5px"></div>
+        <div class="acct-foot">
+          ${p.handle ? `<button type="button" class="link" id="pa-signout">Sign out</button>` : `<span class="muted" style="font-size:12px">18+ · Stored privately in your browser</span>`}
+          <button type="submit" class="btn">${p.handle ? "Save changes" : "Create account"}</button>
+        </div>
+      </form>
+    </div>`;
+
+    modal.querySelector("[data-po-close]").addEventListener("click", () => { modal.hidden = true; });
+    const signout = modal.querySelector("#pa-signout");
+    if (signout) {
+      signout.addEventListener("click", () => {
+        saveProfile(null);
+        updateAccountButtons();
+        modal.hidden = true;
+      });
+    }
+    modal.querySelector("#po-acct-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = (modal.querySelector("#pa-name").value || "").trim();
+      const handle = (modal.querySelector("#pa-handle").value || "").trim().replace(/^@+/, "").replace(/[^a-zA-Z0-9_.-]/g, "");
+      const email = (modal.querySelector("#pa-email").value || "").trim();
+      const club = (modal.querySelector("#pa-club").value || "").trim();
+      const prefFmt = modal.querySelector("#pa-fmt").value;
+      const newsletter = modal.querySelector("#pa-nl").checked;
+      const st = modal.querySelector("#pa-status");
+      if (!name || !handle) { st.textContent = "Please enter a display name and handle."; return; }
+      if (newsletter && (!email || !email.includes("@"))) { st.textContent = "Enter your email address above to opt into the Monthly Newsletter."; return; }
+
+      const profile = { name, handle, email, club, newsletter, updated: new Date().toISOString() };
+      saveProfile(profile);
+      try { localStorage.setItem("ob_fmt", JSON.stringify(prefFmt)); } catch {}
+      if (club) {
+        try {
+          const favs = JSON.parse(localStorage.getItem("ob_favTeams") || "[]");
+          if (!favs.includes(club)) { favs.push(club); favs.sort(); localStorage.setItem("ob_favTeams", JSON.stringify(favs)); }
+        } catch {}
+      }
+      updateAccountButtons();
+
+      if (newsletter && email) {
+        if (nlAction) {
+          st.innerHTML = `Account saved for <b>@${escH(handle)}</b>. <a href="${escH(nlAction)}" target="_blank" rel="noopener">Confirm your Monthly Newsletter sign-up →</a>`;
+        } else {
+          const subj = encodeURIComponent("Subscribe to Pitchside Odds Monthly Newsletter");
+          const body = encodeURIComponent(`Please add ${email} (@${handle}) to the free Pitchside Odds monthly newsletter.\n\n(18+ confirmed)`);
+          st.innerHTML = `Account saved for <b>@${escH(handle)}</b>! <a href="mailto:${escH(emailTo)}?subject=${subj}&body=${body}">Tap here to confirm your Monthly Newsletter email →</a>`;
+        }
+      } else {
+        modal.hidden = true;
+      }
+    });
+  }
+  window.PO_ACCOUNT = { get: getProfile, open: openAccountModal };
+
+  function initAccount() {
+    updateAccountButtons();
+    document.addEventListener("click", e => {
+      if (e.target.closest("[data-account-btn]")) openAccountModal();
+    });
+    window.addEventListener("po:profile", updateAccountButtons);
+    document.addEventListener("keydown", e => {
+      const m = document.getElementById("po-acct-modal");
+      if (e.key === "Escape" && m && !m.hidden) m.hidden = true;
     });
   }
 
   function fill() {
     renderOffers();
     renderNewsletter();
+    initAccount();
     const owner = CFG.owner || {};
     document.querySelectorAll("[data-owner-name]").forEach(el => { if (owner.name) el.textContent = owner.name; });
     document.querySelectorAll("[data-owner-email]").forEach(el => {
