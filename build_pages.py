@@ -14,6 +14,11 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+try:  # Boxing Day / New Year's Day odds pages
+    import festive
+except Exception:
+    festive = None
+
 try:  # weekend best-bets page (best-bets.html)
     import weekend
 except Exception:
@@ -517,6 +522,13 @@ def main():
             urls.append((u, today))
         except Exception as e:  # the best-bets page must never stop the odds update
             print("best bets skipped:", e)
+    seasonal = ""
+    if festive:
+        try:
+            f_urls, seasonal = festive.build(sys.modules[__name__], OUT, by_league)
+            urls.extend((u, today) for u in f_urls)
+        except Exception as e:  # never stops the odds update
+            print("festive pages skipped:", e)
     urls += [(f"{SITE_URL}{p}", None) for p in ("offers.html", "how-odds-work.html", "about.html", "responsible-gambling.html", "privacy.html", "terms.html")]
     if guides:
         try:
@@ -538,7 +550,7 @@ def main():
     for f in ("index.html", "about.html", "privacy.html", "terms.html", "responsible-gambling.html", "how-odds-work.html", "offers.html", "404.html"):
         p = OUT / f
         if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
-            p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL).replace("<!--BEST_BET-->", home_card), encoding="utf-8")
+            p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL).replace("<!--BEST_BET-->", home_card).replace("<!--SEASONAL-->", seasonal), encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
     print(f"Built {total} match pages, matches.html, sitemap.xml and robots.txt in {OUT}")
 
