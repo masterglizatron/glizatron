@@ -16,12 +16,10 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#2f4cff">
   <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2322d393' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2322d393'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2334d27b' stroke-width='5'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2334d27b'/%3E%3C/svg%3E">
   <link rel="alternate" type="application/rss+xml" title="Pitchside Odds: upcoming match odds" href="%SITE_URL%feed.xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"Pitchside Odds","url":"%SITE_URL%","email":"hello@pitchsideodds.com","logo":"%SITE_URL%icon-512.png","sameAs":["https://x.com/Pitchsideodds","https://t.me/pitchsideodds"]},{"@type":"WebSite","name":"Pitchside Odds","url":"%SITE_URL%","description":"Compare football odds from 20+ UK bookmakers and betting exchanges across the Premier League, Championship, Champions League and top European leagues."}]}</script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -39,7 +37,6 @@
         <div class="seg" id="fmt" role="group" aria-label="Odds format">
           <button data-act="fmt" data-fmt="dec">2.50</button><button data-act="fmt" data-fmt="frac">6/4</button>
         </div>
-        <button class="acct-btn" data-account-btn>Sign in</button>
         <button class="icon-btn" data-act="theme" aria-label="Switch light or dark mode" title="Light / dark">
           <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3Z"/></svg>
         </button>
@@ -51,23 +48,16 @@
     <aside class="side" id="side" aria-label="Competitions"></aside>
 
     <main id="main">
-      <section class="hero-compact">
-        <div>
-          <h1>UK football odds, compared</h1>
-          <p class="sub">Best prices across 20+ UK bookmakers &amp; commission-adjusted exchanges. Updated hourly on matchdays.</p>
-        </div>
-        <div class="ch-pill-bar" aria-label="Official channels">
-          <a class="ch-pill" href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram channel ↗</a>
-          <a class="ch-pill" href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">@Pitchsideodds on X ↗</a>
-        </div>
+      <section class="hero">
+        <h1>Compare football odds from 20+ UK bookmakers</h1>
+        <p>Best prices, value bets and sure bets for the Premier League, Championship, La Liga, Bundesliga, Serie A, Ligue 1 and Champions League. Checked every hour on matchdays. Free, no sign-up.</p>
+        <nav class="quick" aria-label="Quick links">
+          <!--SEASONAL--><a href="best-bets.html" class="hot">Best bets this weekend</a><a href="offers.html">Sign-up offers</a><a href="matches.html">All matches</a><a href="team/">Teams</a><a href="guides/">Betting guides</a><a href="how-odds-work.html">How odds work</a>
+        </nav>
+        <p class="popular"><span>Popular:</span> <a href="team/arsenal.html">Arsenal</a> <a href="team/liverpool.html">Liverpool</a> <a href="team/manchester-city.html">Man City</a> <a href="team/manchester-united.html">Man Utd</a> <a href="team/chelsea.html">Chelsea</a> <a href="team/tottenham-hotspur.html">Spurs</a> <a href="team/newcastle-united.html">Newcastle</a> <a href="team/aston-villa.html">Aston Villa</a> <a href="team/real-madrid.html">Real Madrid</a> <a href="team/barcelona.html">Barcelona</a></p>
       </section>
-
-      <nav class="quick" aria-label="Quick links">
-        <!--SEASONAL--><a href="best-bets.html" class="hot">Best bets</a><a href="todays-football-odds.html">Today's odds</a><a href="weekend-football-odds.html">Weekend odds</a><a href="bookmaker-margins.html">Bookmaker margins</a><a href="calculators/">Calculators</a><a href="guides/">Guides</a>
-      </nav>
-
       <!--BEST_BET-->
-
+      <section class="offers-sec home-offers top-offers" data-offers-wrap data-offers-keep hidden><div class="offers-head"><h2>Sign-up offers</h2><a href="offers.html">Free bets explained</a></div><div class="offers-grid offers-strip" data-offers="4"></div><p class="muted offers-note" data-if-offers hidden>New customers only, 18+. Offers checked by us on the date shown; always read the full terms on the bookmaker's site.</p><p class="offers-soon" data-if-no-offers>New-customer offers are coming soon. We only list an offer once we've checked it and can show its key terms. Until then, <a href="offers.html">here's how to tell a good free bet offer from a poor one</a>.</p></section>
       <div id="banner"></div>
       <div class="toolbar">
         <div class="search">
@@ -90,10 +80,6 @@
       </div>
       <div id="content" aria-live="polite"></div>
 
-      <section class="offers-sec home-offers top-offers" data-offers-wrap hidden><div class="offers-head"><h2>Sign-up offers</h2><a href="offers.html">Free bets explained</a></div><div class="offers-grid offers-strip" data-offers="4"></div><p class="muted offers-note" data-if-offers hidden>New customers only, 18+. Offers checked by us on the date shown; always read the full terms on the bookmaker's site.</p></section>
-
-      <section class="nl-box" data-newsletter></section>
-
       <section class="explain" id="explain">
         <h2>How Pitchside Odds works</h2>
         <div class="cols">
@@ -113,7 +99,7 @@
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="matches.html">All matches</a></li><li><a href="offers.html">Free bets</a></li><li><a href="how-odds-work.html">How odds work</a></li><li><a href="best-bets.html">Best bets</a></li><li><a href="bookmakers/">Bookmakers</a></li><li><a href="bookmaker-margins.html">Margins</a></li><li><a href="calculators/">Calculators</a></li><li><a href="widget.html">Free widget</a></li><li><a href="guides/">Guides</a></li><li><a href="team/">Teams</a></li><li><a href="about.html">About</a></li><li><a href="responsible-gambling.html">Responsible gambling</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">Follow us on X</a></li><li><a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a></li>
+        <li><a href="matches.html">All matches</a></li><li><a href="offers.html">Free bets</a></li><li><a href="how-odds-work.html">How odds work</a></li><li><a href="best-bets.html">Best bets</a></li><li><a href="guides/">Guides</a></li><li><a href="team/">Teams</a></li><li><a href="about.html">About</a></li><li><a href="responsible-gambling.html">Responsible gambling</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">Follow us on X</a></li><li><a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a></li>
       </ul>
       <p><b>18+ only.</b> <span class="site-name">Pitchside Odds</span> compares prices and does not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links, which means we may earn a commission at no cost to you (<a href="about.html#affiliate-disclosure">how we make money</a>).</p>
       <p>Need help? <a href="https://www.gambleaware.org" target="_blank" rel="noopener">GambleAware</a> · <a href="https://www.gamcare.org.uk" target="_blank" rel="noopener">GamCare</a> · <a href="https://www.gamstop.co.uk" target="_blank" rel="noopener">GAMSTOP</a> (self-exclusion) · National Gambling Helpline 0808 8020 133</p>

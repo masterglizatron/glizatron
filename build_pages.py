@@ -39,21 +39,6 @@ try:  # betting guides (guides/*.html)
 except Exception:
     guides = None
 
-try:  # betting calculators (calculators/*.html)
-    import calculators
-except Exception:
-    calculators = None
-
-try:  # live UK bookmaker margins league table (bookmaker-margins.html)
-    import bookmakers
-except Exception:
-    bookmakers = None
-
-try:  # free embeddable football odds widget (widget.html + widget-frame.html)
-    import widget
-except Exception:
-    widget = None
-
 try:  # optional: per-match share images need Pillow
     import share_images
 except Exception:
@@ -248,10 +233,9 @@ def page(title, description, canonical, body, root, image=None):
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#2f4cff">
   <link rel="icon" href="{ICON}">
   <link rel="apple-touch-icon" href="{root}icon-180.png">
-  <link rel="manifest" href="{root}manifest.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_NAME)}: upcoming match odds" href="{SITE_URL}feed.xml">
   <link rel="stylesheet" href="{root}styles.css">
   <script src="{root}config.js"></script>
@@ -263,8 +247,7 @@ def page(title, description, canonical, body, root, image=None):
     <div class="topin">
       <a class="brand" href="{root}"><span class="logo" aria-hidden="true"></span><span>{esc(SITE_NAME)}</span></a>
       <nav class="top-links" aria-label="Site">
-        <a href="{root}">Odds</a><a href="{root}best-bets.html">Best bets</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}calculators/">Calculators</a><a href="{root}guides/">Guides</a>
-        <button class="acct-btn" data-account-btn>Sign in</button>
+        <a href="{root}">Odds</a><a href="{root}best-bets.html">Best bets</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}guides/">Guides</a>
         <button class="icon-btn" data-theme-toggle aria-label="Switch light or dark mode" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3Z"/></svg></button>
       </nav>
     </div>
@@ -275,7 +258,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}bookmakers/">Bookmakers</a></li><li><a href="{root}bookmaker-margins.html">Margins</a></li><li><a href="{root}calculators/">Calculators</a></li><li><a href="{root}widget.html">Free widget</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li><li><a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">Follow us on X</a></li><li><a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -349,8 +332,7 @@ def match_page(a, league, fetched, others):
         link = aff or bk["page"]
         rel = "sponsored nofollow noopener" if aff else "nofollow noopener"
         bet = f'<a class="go sm" href="{esc(link)}" target="_blank" rel="{rel}">Visit</a>' if link else ""
-        bk_label = f'<a href="../bookmakers/{slug(bk["title"])}.html">{esc(bk["title"])}</a>' if bookmakers else esc(bk["title"])
-        rows.append(f'<tr><td>{bk_label}{ex_tag(bk)}</td>{"".join(cells)}'
+        rows.append(f'<tr><td>{esc(bk["title"])}{ex_tag(bk)}</td>{"".join(cells)}'
                     f'<td class="muted">{pct(1 / (1 + bk["margin"]))}</td><td>{bet}</td></tr>')
     fair_label = "exchange midpoint" if a["fair_from_exchange"] else "margins removed"
     rows.append(f'<tr class="fair"><td>Fair price ({fair_label})</td>'
@@ -389,8 +371,7 @@ def match_page(a, league, fetched, others):
         <p class="muted" style="margin-top:10px">Decimal odds. Exchange prices (EX) are shown after the exchange's commission. Prices change quickly: always check the price on the bookmaker's site before you bet.</p>
       </section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
-      {f'<section class="mp-card"><p style="margin:0">Team odds: <a href="../team/{slug(home)}.html">{esc(home)} odds</a> · <a href="../team/{slug(away)}.html">{esc(away)} odds</a> · <a href="../calculators/acca-calculator.html">Acca calculator</a> · <a href="../bookmaker-margins.html">Bookmaker margins</a></p></section>' if teams else ''}
-      <section class="nl-box" data-newsletter></section>
+      {f'<section class="mp-card"><p style="margin:0">Team odds: <a href="../team/{slug(home)}.html">{esc(home)} odds</a> · <a href="../team/{slug(away)}.html">{esc(away)} odds</a></p></section>' if teams else ''}
       {f'<section class="mp-card"><h2>More {esc(league["name"])} odds</h2><ul class="mp-list">{more}</ul></section>' if more else ''}
       <section class="mp-card">
         <p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget, never chase losses, and remember that betting isn't a way to make money. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p>
@@ -451,8 +432,7 @@ def league_page(league, items, fetched):
         <div class="mp-meta">{intro}</div></div></div>
       {table}
       {team_links}
-      <section class="mp-card"><h2>Other competitions &amp; tools</h2><p style="margin:0">{others}</p><p style="margin:8px 0 0"><a href="../best-bets.html">Best bets</a> · <a href="../bookmaker-margins.html">UK bookmaker margins</a> · <a href="../bookmakers/">Bookmaker reviews</a> · <a href="../calculators/">Free betting calculators</a></p></section>
-      <section class="nl-box" data-newsletter></section>
+      <section class="mp-card"><h2>Other competitions</h2><p style="margin:0">{others}</p></section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
     </div>"""
@@ -555,21 +535,6 @@ def main():
             urls += [(u, None) for u in guides.build(sys.modules[__name__], OUT)]
         except Exception as e:  # a guide problem must never stop the odds update
             print("guides skipped:", e)
-    if calculators:
-        try:
-            urls += [(u, None) for u in calculators.build(sys.modules[__name__], OUT)]
-        except Exception as e:  # a calculator problem must never stop the odds update
-            print("calculators skipped:", e)
-    if bookmakers:
-        try:
-            urls.extend((u, today) for u in bookmakers.build(sys.modules[__name__], OUT, by_league, newest or NOW))
-        except Exception as e:  # never stops the odds update
-            print("bookmaker margins skipped:", e)
-    if widget:
-        try:
-            urls.append((widget.build(sys.modules[__name__], OUT, by_league, newest or NOW), today))
-        except Exception as e:  # never stops the odds update
-            print("widget skipped:", e)
     if teams:
         try:
             urls += teams.build(sys.modules[__name__], OUT, by_league, newest or NOW)
@@ -587,21 +552,6 @@ def main():
         if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
             p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL).replace("<!--BEST_BET-->", home_card).replace("<!--SEASONAL-->", seasonal), encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
-    manifest = {
-        "name": SITE_NAME,
-        "short_name": "Pitchside",
-        "description": "Compare UK football odds from 20+ bookmakers and betting exchanges. Free, no sign-up.",
-        "start_url": "./",
-        "scope": "./",
-        "display": "standalone",
-        "background_color": "#0b1016",
-        "theme_color": "#0f172a",
-        "icons": [
-            {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-            {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
-        ],
-    }
-    (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Built {total} match pages, matches.html, sitemap.xml and robots.txt in {OUT}")
 
 

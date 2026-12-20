@@ -19,8 +19,7 @@ X_URL = "https://x.com/Pitchsideodds"
 TG_URL = "https://t.me/pitchsideodds"
 FOLLOW = (f'<p class="follow-x">Get the Bet of the Weekend every Friday and the result every Monday: follow '
           f'<a href="{X_URL}" target="_blank" rel="noopener me"><b>@Pitchsideodds</b> on X</a> or join us '
-          f'<a href="{TG_URL}" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>'
-          '<section class="nl-box" data-newsletter></section>')
+          f'<a href="{TG_URL}" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>')
 
 MIN_BOOKS = 8
 MIN_ODDS, MAX_ODDS = 1.40, 7.00
@@ -226,73 +225,6 @@ def value_table(bp, rows):
         <tbody>{''.join(trs)}</tbody></table>"""
 
 
-def acca_comparison(bp, games):
-    """Compare UK bookmakers on an objective 4-fold of the weekend's four shortest-priced favourites."""
-    cands = []
-    for lg, a in games:
-        if len(a["books"]) < MIN_BOOKS:
-            continue
-        best_side = max((0, 2), key=lambda i: a["best"][i]["fair"])
-        b = a["best"][best_side]
-        if 1.25 <= b["price"] <= 2.40:
-            cands.append((b["fair"], lg, a, best_side))
-    cands.sort(key=lambda x: -x[0])
-    legs = cands[:4]
-    if len(legs) < 4:
-        return ""
-    # Compare traditional UK bookmakers (exchanges do not offer multi-leg accumulators)
-    common = set(b["key"] for b in legs[0][2]["books"] if not b["commission"])
-    for _, _, a, _ in legs[1:]:
-        common &= {b["key"] for b in a["books"] if not b["commission"]}
-    if len(common) < 2:
-        return ""
-    combos = []
-    for key in common:
-        comb = 1.0
-        title = key
-        for _, _, a, i in legs:
-            bk = next(b for b in a["books"] if b["key"] == key)
-            comb *= bk["prices"][i]
-            title = bk["title"]
-        combos.append((comb, key, title))
-    combos.sort(key=lambda x: -x[0])
-    best_p, best_key, best_title = combos[0]
-    worst_p, worst_key, worst_title = combos[-1]
-    stake = STAKE
-    diff = stake * (best_p - worst_p)
-    fair_prob = 1.0
-    for fp, _, _, _ in legs:
-        fair_prob *= fp
-    leg_lis = "".join(
-        f'<li><a href="match/{a["slug"]}.html"><b>{bp.esc(sel_name(a, i))}</b></a> '
-        f'<span class="muted">({bp.esc(a["names"][0])} v {bp.esc(a["names"][2])}, {bp.when(a["kickoff"])})</span></li>'
-        for _, _, a, i in legs
-    )
-    shown = combos[:5] + ([combos[-1]] if len(combos) > 5 else [])
-    rows = []
-    for idx, (p, key, title) in enumerate(shown):
-        cls = ' class="top"' if idx == 0 else ""
-        label = f'<a href="bookmakers/{bp.slug(title)}.html"><b>{bp.esc(title)}</b></a>'
-        tag = ' <small class="muted">(lowest)</small>' if idx == len(shown) - 1 and len(combos) > 5 else ""
-        rows.append(
-            f'<tr><td>{label}{tag}</td><td{cls}><b>{p:.2f}</b> <small class="muted">({bp.frac(p)})</small></td>'
-            f'<td{cls}>£{stake * p:.2f}</td></tr>'
-        )
-    return f"""<section class="mp-card" id="acca-compare">
-      <h2>Example 4-fold acca: how much bookmakers differ</h2>
-      <p style="margin:0 0 10px">Small odds gaps multiply in an accumulator. Taking the four shortest-priced favourites {('this weekend' if len(games) >= 4 else '')} as a purely mathematical example (combined fair chance about <b>{bp.pct(fair_prob, 1)}</b> — not a tip):</p>
-      <ul style="margin:0 0 12px;padding-left:20px">{leg_lis}</ul>
-      <p style="margin:0 0 10px">On a <b>£{stake} stake</b>, <b>{bp.esc(best_title)}</b> returns <b>£{stake * best_p:.2f}</b> ({best_p:.2f}) compared with <b>£{stake * worst_p:.2f}</b> ({worst_p:.2f}) at {bp.esc(worst_title)} — a <b>£{diff:.2f} gap</b> across {len(combos)} UK bookmakers on the exact same four teams.</p>
-      <div style="overflow-x:auto">
-        <table class="books">
-          <thead><tr><th>Bookmaker</th><th>4-fold odds</th><th>£{stake} returns</th></tr></thead>
-          <tbody>{''.join(rows)}</tbody>
-        </table>
-      </div>
-      <p class="muted botw-small" style="margin:10px 0 0">Exchanges excluded (they don't take traditional accas). Build your own accumulator in the <a href="./">live bet slip</a> or check returns with our <a href="calculators/acca-calculator.html">free accumulator calculator</a>.</p>
-    </section>"""
-
-
 def big_table(bp, games):
     trs = []
     for league, a in games:
@@ -364,7 +296,6 @@ def build(bp, out_dir, by_league, fetched):
       {value_table(bp, others) if others else '<p style="margin:0">No other prices are far enough above our fair price to count as value right now. They come and go as bookmakers move their odds.</p>'}
     </section>
     {f'<section class="mp-card"><h2>Best odds for the biggest matches</h2>{big_table(bp, big)}</section>' if big else ''}
-    {acca_comparison(bp, games)}
     {record_section(bp, picks)}
     <section class="mp-card"><h2>How we pick</h2>
       <p>We don't pick winners. We look for prices that are too high. For every match we work out a fair price, from the betting exchanges where their market is busy, otherwise from every bookmaker's odds with their margins removed. A price at least {bp.pct(bp.THRESHOLD, 0)} above fair counts as value.</p>
