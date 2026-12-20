@@ -109,4 +109,13 @@
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fill); else fill();
+
+  // Register installable PWA service worker on public HTTPS site (network-first for odds).
+  if (!local && "serviceWorker" in navigator) {
+    const me = document.currentScript || document.querySelector('script[src*="site.js"]');
+    const base = me ? me.getAttribute("src").replace(/site\.js.*$/, "") : "./";
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register(base + "sw.js").catch(() => {});
+    });
+  }
 })();

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Pitchside Odds</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;width:410px;background:#0a1230;color:#eef2ff;font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#111c45;border-bottom:1px solid #273a7a}
+    .hd b{font-size:14px;color:#2be3a0}
+    select{background:#172456;color:#eef2ff;border:1px solid #273a7a;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px}
+    .list{max-height:420px;overflow-y:auto}
+    table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    th{text-align:left;font-size:10.5px;text-transform:uppercase;color:#9aa8d6;padding:6px 8px;border-bottom:1px solid #273a7a}
+    th.n,td.n{text-align:center;width:62px}
+    td{padding:7px 8px;border-bottom:1px solid #1d2b60;vertical-align:middle}
+    a.m{color:#eef2ff;text-decoration:none;font-weight:600;display:block}
+    a.m:hover{color:#2be3a0}
+    .sub{font-size:10.5px;color:#9aa8d6;display:block;margin-top:2px}
+    .od{font-weight:700;font-size:13.5px;display:block}
+    .bk{font-size:10px;color:#9aa8d6;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60px;margin:0 auto}
+    .ft{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#111c45;border-top:1px solid #273a7a;font-size:11px;color:#9aa8d6}
+    .ft a{color:#2be3a0;text-decoration:none;font-weight:600}
+    .msg{padding:18px;text-align:center;color:#9aa8d6}
+  </style>
+</head>
+<body>
+  <div class="hd">
+    <b>Pitchside Odds</b>
+    <select id="lg" aria-label="League"><option value="all">All 7 leagues</option></select>
+  </div>
+  <div class="list" id="out"><div class="msg">Loading UK odds…</div></div>
+  <div class="ft">
+    <span>18+ Gamble responsibly</span>
+    <span><a href="https://pitchsideodds.com/best-bets.html" target="_blank" rel="noopener">Best bets</a> · <a href="https://pitchsideodds.com/" target="_blank" rel="noopener">Full site</a></span>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

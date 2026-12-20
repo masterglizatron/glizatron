@@ -251,6 +251,7 @@ def page(title, description, canonical, body, root, image=None):
   <meta name="theme-color" content="#2f4cff">
   <link rel="icon" href="{ICON}">
   <link rel="apple-touch-icon" href="{root}icon-180.png">
+  <link rel="manifest" href="{root}manifest.webmanifest">
   <link rel="alternate" type="application/rss+xml" title="{esc(SITE_NAME)}: upcoming match odds" href="{SITE_URL}feed.xml">
   <link rel="stylesheet" href="{root}styles.css">
   <script src="{root}config.js"></script>
@@ -273,7 +274,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}bookmaker-margins.html">Bookmaker margins</a></li><li><a href="{root}calculators/">Calculators</a></li><li><a href="{root}widget.html">Free widget</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}bookmakers/">Bookmakers</a></li><li><a href="{root}bookmaker-margins.html">Margins</a></li><li><a href="{root}calculators/">Calculators</a></li><li><a href="{root}widget.html">Free widget</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li><li><a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">Follow us on X</a></li><li><a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -557,7 +558,7 @@ def main():
             print("calculators skipped:", e)
     if bookmakers:
         try:
-            urls.append((bookmakers.build(sys.modules[__name__], OUT, by_league, newest or NOW), today))
+            urls.extend((u, today) for u in bookmakers.build(sys.modules[__name__], OUT, by_league, newest or NOW))
         except Exception as e:  # never stops the odds update
             print("bookmaker margins skipped:", e)
     if widget:
@@ -582,6 +583,21 @@ def main():
         if p.exists() and OUT.resolve() != HERE:  # never rewrite the source files themselves
             p.write_text(p.read_text(encoding="utf-8").replace("%SITE_URL%", SITE_URL).replace("<!--BEST_BET-->", home_card).replace("<!--SEASONAL-->", seasonal), encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8")
+    manifest = {
+        "name": SITE_NAME,
+        "short_name": "Pitchside",
+        "description": "Compare UK football odds from 20+ bookmakers and betting exchanges. Free, no sign-up.",
+        "start_url": "./",
+        "scope": "./",
+        "display": "standalone",
+        "background_color": "#0a1230",
+        "theme_color": "#2f4cff",
+        "icons": [
+            {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+            {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+        ],
+    }
+    (OUT / "manifest.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"Built {total} match pages, matches.html, sitemap.xml and robots.txt in {OUT}")
 
 

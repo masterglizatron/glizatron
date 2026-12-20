@@ -16,7 +16,7 @@
   const LEAGUE_COLOR = Object.fromEntries(CFG.leagues.map(l => [l.key, l.color || "#8a94c8"]));
   const dot = k => `<i class="dot" style="--c:${esc(LEAGUE_COLOR[k] || "#8a94c8")}"></i>`;
   const lgTag = k => `<span class="lg">${dot(k)}${esc(LEAGUE_NAME[k])}</span>`;
-  const VIEWS = [["matches", "Matches"], ["value", "Value bets"], ["dropping", "Dropping odds"], ["arbs", "Sure bets"], ["books", "Bookmakers"]];
+  const VIEWS = [["matches", "Matches"], ["value", "Value bets"], ["dropping", "Dropping odds"], ["arbs", "Sure bets"], ["books", "Bookmakers"], ["mybets", "My bets"]];
   const DROP_MIN = 0.05;
   const COMMISSION = CFG.exchangeCommission || {};
   const bookName = (key, title) => (CFG.bookmakerNames || {})[key] || title;
@@ -29,6 +29,8 @@
     fmt: LS.get("fmt", "dec"),
     theme: LS.get("theme", "dark"),
     myBooks: LS.get("myBooks", null),       // null = every bookmaker
+    favTeams: LS.get("favTeams", []),       // pinned favourite clubs
+    myBets: LS.get("myBets", []),           // private local bet tracker
     slip: LS.get("slip", []),               // [{id, i}]
     slipMode: "single",
     stake: LS.get("stake", 10),
@@ -36,7 +38,7 @@
     slipOpen: false,
     leagues: {}, loading: true, open: new Set()
   };
-  if (state.league !== "all" && !LEAGUE_NAME[state.league]) state.league = "all";
+  if (state.league !== "all" && state.league !== "favs" && !LEAGUE_NAME[state.league]) state.league = "all";
   let ALL = [], BY_ID = new Map(), BOOKS = {};
 
   // ================= data =================
@@ -160,7 +162,9 @@
 
   const dayKey = d => { const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(d).setHours(0, 0, 0, 0) - t) / 864e5); };
   function inScope(a, ignoreLeague) {
-    if (!ignoreLeague && state.league !== "all" && a.league !== state.league) return false;
+    if (!ignoreLeague && state.league === "favs") {
+      if (!state.favTeams.includes(a.ev.home_team) && !state.favTeams.includes(a.ev.away_team)) return false;
+    } else if (!ignoreLeague && state.league !== "all" && a.league !== state.league) return false;
     if (state.q && !`${a.ev.home_team} ${a.ev.away_team}`.toLowerCase().includes(state.q.toLowerCase())) return false;
     const k = dayKey(a.kickoff);
     return state.day === "all" || (state.day === "today" && k <= 0) || (state.day === "tomorrow" && k === 1) || (state.day === "week" && k < 7);
@@ -234,7 +238,8 @@
   // ================= views =================
   function renderNav() {
     const list = scoped();
-    const counts = { value: valueItems(list).length, dropping: dropItems(list).length, arbs: list.filter(a => a.isArb).length };
+    const openBets = state.myBets.filter(b => b.status === "open").length;
+    const counts = { value: valueItems(list).length, dropping: dropItems(list).length, arbs: list.filter(a => a.isArb).length, mybets: openBets };
     $("#views").innerHTML = VIEWS.map(([k, label]) =>
       `<button data-act="view" data-view="${k}" class="${state.view === k ? "on" : ""}">${label}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</button>`).join("");
   }
@@ -242,14 +247,21 @@
   function renderSide() {
     const base = ALL.filter(a => inScope(a, true));
     const n = k => base.filter(a => k === "all" || a.league === k).length;
+    const favCount = base.filter(a => state.favTeams.includes(a.ev.home_team) || state.favTeams.includes(a.ev.away_team)).length;
     const total = Object.keys(BOOKS).length;
     $("#side").innerHTML = `
       <h4>Football</h4>
       <div class="leagues">
         <button data-act="league" data-league="all" class="${state.league === "all" ? "on" : ""}"><span>All competitions</span><small>${n("all")}</small></button>
+        ${state.favTeams.length ? `<button data-act="league" data-league="favs" class="${state.league === "favs" ? "on" : ""}"><span>★ My teams</span><small>${favCount}</small></button>` : ""}
         ${CFG.leagues.map(l => `<button data-act="league" data-league="${esc(l.key)}" class="${state.league === l.key ? "on" : ""}">
           <span>${dot(l.key)}${esc(l.name)}</span><small>${state.leagues[l.key]?.error ? "!" : n(l.key)}</small></button>`).join("")}
       </div>
+      <h4>My teams</h4>
+      <button class="mybooks" data-act="teams-modal">
+        <span>${state.favTeams.length ? `${state.favTeams.length} pinned` : "Pin favourite clubs"}</span><span class="edit">Edit</span>
+      </button>
+      ${state.favTeams.length ? `<div class="fav-chips">${state.favTeams.map(t => `<button class="fav-chip" data-act="toggle-fav" data-team="${esc(t)}" title="Unpin ${esc(t)}">${esc(t)} ×</button>`).join("")}</div>` : `<p class="side-note">Pin clubs to filter their fixtures in one tap.</p>`}
       <h4>My bookmakers</h4>
       <button class="mybooks" data-act="books-modal">
         <span>${state.myBooks ? `${state.myBooks.length} of ${total}` : `All ${total}`} bookmakers</span><span class="edit">Edit</span>
@@ -302,6 +314,10 @@
       </table>
       <p class="note">Average bookmaker payout ${pct(a.avgPayout)}. Taking the best price on every result lifts it to <b>${pct(a.payout)}</b>.
         ${(state.leagues[a.league] || {}).source === "static" ? ` <a href="match/${matchSlug(a.ev)}.html">Full match page →</a>` : ""}</p>
+      <div class="pin-row">
+        <button class="fav-pin${state.favTeams.includes(a.ev.home_team) ? " on" : ""}" data-act="toggle-fav" data-team="${esc(a.ev.home_team)}">${state.favTeams.includes(a.ev.home_team) ? "★" : "☆"} ${esc(a.ev.home_team)}</button>
+        <button class="fav-pin${state.favTeams.includes(a.ev.away_team) ? " on" : ""}" data-act="toggle-fav" data-team="${esc(a.ev.away_team)}">${state.favTeams.includes(a.ev.away_team) ? "★" : "☆"} ${esc(a.ev.away_team)}</button>
+      </div>
     </div>`;
   }
   // Must match slug() in build_pages.py.
@@ -431,12 +447,60 @@
       </tr>`).join("")}</tbody></table></div>`;
   }
 
+  function viewMyBets() {
+    const bets = state.myBets;
+    let staked = 0, settledPnl = 0, won = 0, lost = 0, openN = 0;
+    for (const b of bets) {
+      staked += b.stake;
+      if (b.status === "won") { won++; settledPnl += b.stake * (b.odds - 1); }
+      else if (b.status === "lost") { lost++; settledPnl -= b.stake; }
+      else if (b.status === "open") { openN++; }
+    }
+    const pnlTxt = (settledPnl > 0.004 ? "+" : settledPnl < -0.004 ? "-" : "") + money(Math.abs(settledPnl));
+    const pnlCls = settledPnl > 0.004 ? "good" : settledPnl < -0.004 ? "bad" : "";
+    const intro = `<div class="intro"><h2>My bets (private browser tracker)</h2><p>Track your own bets privately in this browser — nothing is sent to a server. Log picks straight from the bet slip with <b>Save to My bets</b>, or add one below.</p></div>`;
+    const kpis = `<div class="stats mybets-stats">
+      <div><b>${money(staked)}</b><span>total staked</span></div>
+      <div><b class="${pnlCls}">${pnlTxt}</b><span>settled P&amp;L</span></div>
+      <div><b>${won}–${lost}</b><span>won – lost</span></div>
+      <div><b>${openN}</b><span>open bets</span></div>
+    </div>`;
+    const form = `<form class="bet-form" id="bet-add-form">
+      <input id="mb-sel" placeholder="Selection (e.g. Arsenal to win)" required>
+      <input id="mb-book" placeholder="Bookmaker (e.g. Betfred)">
+      <input id="mb-odds" inputmode="decimal" placeholder="Odds (e.g. 2.40)" required>
+      <input id="mb-stake" inputmode="decimal" placeholder="Stake (£)" value="${esc(state.stake)}" required>
+      <button type="submit" class="btn">Add bet</button>
+    </form>`;
+    if (!bets.length) return intro + kpis + form + empty("No bets saved yet. Add a bet above or click <b>Save to My bets</b> in the bet slip.");
+    const rows = bets.map(b => {
+      const ret = b.status === "won" ? b.stake * b.odds : b.status === "void" ? b.stake : b.status === "lost" ? 0 : b.stake * b.odds;
+      const prof = b.status === "won" ? b.stake * (b.odds - 1) : b.status === "lost" ? -b.stake : 0;
+      return `<tr>
+        <td><b>${esc(b.sel)}</b>${b.match ? `<br><small class="muted">${esc(b.match)}</small>` : ""}<br><small class="muted">${esc(b.date || "")}${b.book ? " · " + esc(b.book) : ""}</small></td>
+        <td class="nowrap"><b>${odds(b.odds)}</b></td>
+        <td class="nowrap">${money(b.stake)}</td>
+        <td class="nowrap ${b.status === "won" ? "good" : b.status === "lost" ? "bad" : "muted"}">${b.status === "open" ? "Pot. " + money(ret) : b.status === "void" ? "Void" : (prof >= 0 ? "+" : "-") + money(Math.abs(prof))}</td>
+        <td>
+          <div class="mb-acts">
+            ${["open", "won", "lost", "void"].map(st => `<button type="button" class="mb-st${b.status === st ? " on " + st : ""}" data-act="bet-status" data-bid="${esc(b.id)}" data-st="${st}">${st[0].toUpperCase() + st.slice(1)}</button>`).join("")}
+            <button type="button" class="x" data-act="bet-del" data-bid="${esc(b.id)}" aria-label="Delete bet">×</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("");
+    return intro + kpis + form + `<div class="tablewrap"><table class="list">
+      <thead><tr><th>Bet</th><th>Odds</th><th>Stake</th><th>Result</th><th>Status</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+      <p class="note" style="margin-top:10px">18+ · Tracking your real profit and loss helps keep betting within a budget. <button class="link" data-act="bet-clear-settled">Clear settled bets</button></p>`;
+  }
+
   const empty = msg => `<div class="empty">${msg}</div>`;
 
   function renderContent() {
-    if (state.loading) { $("#content").innerHTML = `<div class="skeleton">${"<div></div>".repeat(6)}</div>`; return; }
+    if (state.loading && state.view !== "mybets") { $("#content").innerHTML = `<div class="skeleton">${"<div></div>".repeat(6)}</div>`; return; }
     const list = scoped();
-    const v = { matches: viewMatches, value: viewValue, dropping: viewDropping, arbs: viewArbs, books: viewBooks }[state.view];
+    const v = { matches: viewMatches, value: viewValue, dropping: viewDropping, arbs: viewArbs, books: viewBooks, mybets: viewMyBets }[state.view];
     $("#content").innerHTML = v(list);
     $("#sort-wrap").style.display = state.view === "matches" ? "" : "none";
   }
@@ -493,7 +557,8 @@
           </div>`;
         }).join("")}</div>
         <label class="stake">Stake ${state.slipMode === "acca" && n >= 2 ? "" : "per bet"} <span>£<input type="number" id="slip-stake" min="0" step="1" value="${esc(state.stake)}"></span></label>
-        <div id="slip-calc">${slipCalc()}</div>`}
+        <div id="slip-calc">${slipCalc()}</div>
+        <button class="btn-save-bet" data-act="log-slip">Save to My bets</button>`}
         <p class="slip-foot">18+ · Please gamble responsibly</p>
       </div>`;
   }
@@ -519,6 +584,49 @@
       <div class="sheet-foot"><button class="btn" data-act="modal-save">Save</button></div>
     </div>`;
     $("#modal .sheet input")?.focus();
+  }
+  function openTeamsModal() {
+    const teams = [...new Set(ALL.flatMap(a => [a.ev.home_team, a.ev.away_team]))].sort((a, b) => a.localeCompare(b));
+    const sel = new Set(state.favTeams);
+    $("#modal").hidden = false;
+    $("#modal").innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+      <div class="sheet-head"><h3 id="tm-title">My favourite teams</h3><button class="x" data-act="modal-close" aria-label="Close">×</button></div>
+      <p class="note">Pin clubs you follow to filter their matches in one click.</p>
+      <div class="bk-actions"><button class="link" data-act="modal-none">Clear all</button></div>
+      <div class="bk-grid">${teams.map(t => `<label><input type="checkbox" value="${esc(t)}" ${sel.has(t) ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}</div>
+      <div class="sheet-foot"><button class="btn" data-act="teams-save">Save</button></div>
+    </div>`;
+    $("#modal .sheet input")?.focus();
+  }
+  function logSlipToMyBets() {
+    const sels = slipSels().filter(s => s.a);
+    const st = Math.max(0.01, +state.stake || 0);
+    if (!sels.length || !st) return;
+    const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    if (state.slipMode === "acca" && sels.length >= 2) {
+      const keys = sels[0].a.books.filter(b => !b.commission).map(b => b.key)
+        .filter(k => sels.every(s => s.a.books.some(b => b.key === k)));
+      const combos = keys.map(k => ({ title: BOOKS[k], price: sels.reduce((p, s) => p * s.a.books.find(b => b.key === k).prices[s.i], 1) }))
+        .sort((x, y) => y.price - x.price);
+      if (!combos.length) return;
+      state.myBets.unshift({
+        id: "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        sel: `${sels.length}-fold acca: ${sels.map(s => selName(s.a, s.i)).join(" + ")}`,
+        match: sels.map(s => fixture(s.a)).join(" · "),
+        book: combos[0].title, odds: +combos[0].price.toFixed(2), stake: st, status: "open", date: today
+      });
+    } else {
+      for (const s of sels) {
+        const b = s.a.best[s.i];
+        state.myBets.unshift({
+          id: "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          sel: selName(s.a, s.i), match: fixture(s.a),
+          book: b.books[0].title, odds: +b.price.toFixed(2), stake: st, status: "open", date: today
+        });
+      }
+    }
+    LS.set("myBets", state.myBets);
+    state.view = "mybets";
   }
   function closeModal() { $("#modal").hidden = true; $("#modal").innerHTML = ""; }
 
@@ -548,6 +656,38 @@
       case "slip-mode": state.slipMode = d.mode; break;
       case "slip-toggle": state.slipOpen = !state.slipOpen; break;
       case "books-modal": openBooksModal(); return;
+      case "teams-modal": openTeamsModal(); return;
+      case "toggle-fav": {
+        const t = d.team;
+        const idx = state.favTeams.indexOf(t);
+        if (idx >= 0) state.favTeams.splice(idx, 1); else state.favTeams.push(t);
+        state.favTeams.sort((a, b) => a.localeCompare(b));
+        if (!state.favTeams.length && state.league === "favs") state.league = "all";
+        LS.set("favTeams", state.favTeams);
+        break;
+      }
+      case "teams-save": {
+        state.favTeams = [...document.querySelectorAll("#modal input:checked")].map(c => c.value).sort((a, b) => a.localeCompare(b));
+        if (!state.favTeams.length && state.league === "favs") state.league = "all";
+        LS.set("favTeams", state.favTeams);
+        closeModal(); break;
+      }
+      case "log-slip": logSlipToMyBets(); break;
+      case "bet-status": {
+        const b = state.myBets.find(x => x.id === d.bid);
+        if (b) { b.status = d.st; LS.set("myBets", state.myBets); }
+        break;
+      }
+      case "bet-del": {
+        state.myBets = state.myBets.filter(x => x.id !== d.bid);
+        LS.set("myBets", state.myBets);
+        break;
+      }
+      case "bet-clear-settled": {
+        state.myBets = state.myBets.filter(x => x.status === "open");
+        LS.set("myBets", state.myBets);
+        break;
+      }
       case "modal-close": closeModal(); return;
       case "modal-all": case "modal-none":
         document.querySelectorAll("#modal input[type=checkbox]").forEach(c => c.checked = d.act === "modal-all"); return;
@@ -576,6 +716,22 @@
   });
   document.addEventListener("change", e => {
     if (e.target.id === "arb-stake") { state.arbStake = Math.max(1, +e.target.value || 100); renderContent(); }
+  });
+  document.addEventListener("submit", e => {
+    if (e.target.id !== "bet-add-form") return;
+    e.preventDefault();
+    const sel = ($("#mb-sel")?.value || "").trim();
+    const book = ($("#mb-book")?.value || "").trim();
+    const o = parseFloat($("#mb-odds")?.value || "");
+    const st = parseFloat($("#mb-stake")?.value || "");
+    if (!sel || !isFinite(o) || o <= 1 || !isFinite(st) || st <= 0) return;
+    state.myBets.unshift({
+      id: "b_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      sel, match: "", book, odds: +o.toFixed(2), stake: +st.toFixed(2), status: "open",
+      date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+    });
+    LS.set("myBets", state.myBets);
+    render();
   });
 
   document.querySelectorAll(".site-name").forEach(el => el.textContent = CFG.siteName);
