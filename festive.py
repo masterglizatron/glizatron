@@ -94,7 +94,7 @@ def write_page(bp, out_dir, slug, name, day, blurb, games, today, nxt):
     {f'<section class="mp-card"><p style="margin:0">{lead}</p></section>' if count and not past else ''}
     {f'<section class="mp-card"><h2>{bp.esc(name)} value bets</h2>{weekend.value_table(bp, values)}<p class="muted botw-small" style="margin:8px 0 0">Value means the price is above our fair price, not that it will win. <a href="how-odds-work.html">How odds work</a>.</p></section>' if values and not past else ''}
     {''.join(tables) if not past else ''}
-    <section class="mp-card"><h2>Bet of the Weekend</h2><p style="margin:0">Our pick of the best value price across the weekend's matches, with a public track record of every pick, win or lose: <a href="best-bets.html">see this weekend's best bets</a>.</p></section>
+    <section class="mp-card"><h2>Bet of the Weekend</h2><p style="margin:0">Our pick of the best value price across the weekend's matches, with a public track record of every pick, win or lose: <a href="best-bets.html">see this weekend's best bets</a>.</p>{weekend.FOLLOW}</section>
     <section class="mp-card"><h2>{bp.esc(name)} odds: questions</h2>
       {''.join(f'<h3 style="margin:14px 0 4px;font-size:16px">{bp.esc(q)}</h3><p style="margin:0">{bp.esc(a)}</p>' for q, a in faq)}
     </section>

@@ -532,3 +532,8 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; color: var(--muted
 .rec-table th:nth-child(2), .rec-table td:nth-child(2) { text-align: left; }
 .rec-sum b { white-space: nowrap; }
 @media (max-width: 640px) { .rec-sum b { font-size: 17px; } .rec-sum > div { padding: 6px 8px; } }
+
+/* Follow us on X */
+.follow-x{margin:0 0 16px;padding:12px 16px;border:1px solid var(--line,#2a3350);border-radius:12px;font-size:14px}
+.mp-card .follow-x{margin:12px 0 0}
+.follow-x a{font-weight:600}

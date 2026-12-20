@@ -15,6 +15,9 @@ import json
 from datetime import datetime, timedelta, UTC
 
 STAKE = 10  # the record shows profit or loss at this stake per pick
+X_URL = "https://x.com/Pitchsideodds"
+FOLLOW = (f'<p class="follow-x"><a href="{X_URL}" target="_blank" rel="noopener me">Follow <b>@Pitchsideodds</b> on X</a>'
+          ' for the Bet of the Weekend every Friday and the result every Monday.</p>')
 
 MIN_BOOKS = 8
 MIN_ODDS, MAX_ODDS = 1.40, 7.00
@@ -286,6 +289,7 @@ def build(bp, out_dir, by_league, fetched):
       <div class="mp-meta">{dates.capitalize() if dates[0].islower() else dates} · picked by the numbers from {max((len(a['books']) for _, a in games), default=0)} UK bookmakers and exchanges · updated hourly before kick-off</div></div>
       <div class="mp-actions"><button class="share-btn" data-share data-title="Best bets {title_when}">Share</button></div></div>
     {top}
+    {FOLLOW}
     <section class="mp-card"><h2>More value bets {title_when}</h2>
       {value_table(bp, others) if others else '<p style="margin:0">No other prices are far enough above our fair price to count as value right now. They come and go as bookmakers move their odds.</p>'}
     </section>
