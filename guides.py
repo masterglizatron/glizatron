@@ -108,7 +108,7 @@ GUIDES = [
       <p>Each price includes the bookmaker's margin (see <a href="../how-odds-work.html">how odds work</a>). In an acca those margins multiply. If each selection pays back about 95% on average, a four-fold pays back roughly 95% × 95% × 95% × 95% ≈ <b>81%</b>. In the long run, more selections usually means a bigger share goes to the bookmaker.</p>
 
       <h2>Better prices matter more in an acca</h2>
-      <p>A small difference on each selection grows when the odds multiply. Four selections at 2.10 instead of 2.00 gives 19.45 instead of 16.00, which is over 20% more for the same picks. You have to place the whole acca with one bookmaker, so compare the full combined price rather than picking the best price for each leg.</p>
+      <p>A small difference on each selection grows when the odds multiply. Four selections at 2.10 instead of 2.00 gives 19.45 instead of 16.00, which is over 20% more for the same picks. You have to place the whole acca with one bookmaker, so compare the full combined price rather than picking the best price for each leg. Try our <a href="../calculators/acca-calculator.html">free accumulator calculator</a> to check combined odds and void legs.</p>
 
       <h2>Acca insurance and boosts</h2>
       <p>Some bookmakers offer to refund your stake as a free bet if one selection lets you down, or add a percentage to your winnings. Read the terms: there's usually a minimum number of selections and minimum odds per selection, and refunds are often free bets rather than cash. These offers are there to encourage bigger accas, which usually suit the bookmaker.</p>
@@ -176,7 +176,7 @@ GUIDES = [
         <li><b>Dead heats.</b> If players tie for a place, for example joint top scorers, the payout is usually reduced. Check the bookmaker's rules.</li>
         <li><b>Short prices.</b> At short odds, the place part can return less than the total you staked, so you lose money even when your pick places.</li>
       </ul>
-      <p>Pitchside Odds currently compares match result prices, not outright markets.</p>
+      <p>Pitchside Odds currently compares match result prices, not outright markets. You can check win and place returns for any odds and terms with our <a href="../calculators/each-way-calculator.html">each-way bet calculator</a>.</p>
 """,
     ),
     dict(
@@ -202,6 +202,133 @@ GUIDES = [
         <li>Away win: £0.</li>
       </ul>
       <p>That works out to the same 1.43 price. Using the best home and draw prices from different bookmakers can beat the bookmaker's own draw no bet price, which is where <a href="../">comparing match odds</a> helps.</p>
+""",
+    ),
+    dict(
+        slug="value-betting",
+        title="Value betting explained: what an edge actually means",
+        short="Value betting",
+        desc="What value betting means in football, how to calculate expected edge from fair odds, why value bets still lose often, and how Pitchside Odds estimates fair prices.",
+        lead="A value bet is not a prediction that a team will win. It simply means the bookmaker's price is higher than the true probability suggests.",
+        body="""
+      <h2>The coin-toss example</h2>
+      <p>A fair coin lands on heads 50% of the time, so the fair decimal odds are <b>2.00</b> (Evens). If someone offered you <b>2.20</b> (6/5) on heads, that price is above fair: on average across many £10 bets, you would expect to get back 50% × £22 = £11 — an estimated <b>+10% edge</b>.</p>
+      <p>You still lose half the time on any single toss. Value is a mathematical estimate over a large number of bets, never a promise on one match.</p>
+
+      <h2>The value formula</h2>
+      <p style="text-align:center"><b>edge = (bookmaker decimal odds × fair probability) − 1</b></p>
+      <table class="ref">
+        <thead><tr><th>Fair chance</th><th>Fair odds</th><th>Bookmaker price</th><th>Estimated edge</th></tr></thead>
+        <tbody>
+          <tr><td>50%</td><td>2.00</td><td>2.10</td><td>+5.0%</td></tr>
+          <tr><td>33.3%</td><td>3.00</td><td>3.20</td><td>+6.7%</td></tr>
+          <tr><td>25%</td><td>4.00</td><td>3.80</td><td>-5.0% (no value)</td></tr>
+          <tr><td>20%</td><td>5.00</td><td>5.50</td><td>+10.0%</td></tr>
+        </tbody>
+      </table>
+
+      <h2>How we estimate fair prices</h2>
+      <p>In football, nobody knows the exact true probability of a result. The sharpest public estimate comes from busy betting exchanges, where thousands of bettors trade against each other with very thin spreads. Pitchside Odds takes the midpoint of exchange back and lay prices where available, or averages bookmakers with their profit margins removed, and flags prices at least <b>3% above fair</b>.</p>
+      <p>You can strip out a bookmaker's margin on any match yourself with our <a href="../calculators/no-vig-calculator.html">no-vig fair odds calculator</a>, or see our weekly pick and public record on <a href="../best-bets.html">Best bets</a>.</p>
+
+      <h2>Why value bets still lose</h2>
+      <ul>
+        <li><b>Short-term swings are big.</b> Even genuine value picks at 3.50 will lose more than 70% of the time.</li>
+        <li><b>Fair prices are estimates.</b> Team news or late injuries can shift the true chance before odds update everywhere.</li>
+        <li><b>Bookmaker limits.</b> Consistently taking mispriced odds can lead UK bookmakers to restrict stake sizes.</li>
+      </ul>
+""",
+    ),
+    dict(
+        slug="cash-out",
+        title="Cash out in football betting explained: how bookmakers price it",
+        short="Cash out",
+        desc="How football cash out works, why cash-out offers include a second bookmaker margin, partial cash out, and when laying off on an exchange compares differently.",
+        lead="Cash out lets you settle an open bet early for an amount offered by the bookmaker, based on the live odds at that moment.",
+        body="""
+      <h2>How bookmakers calculate cash out</h2>
+      <p>Take your potential payout and divide it by the current live decimal odds for the same outcome — then subtract an extra bookmaker margin. Suppose you backed a team pre-match with £10 at <b>4.00</b> (£40 potential return). They go 1-0 up and the live odds drop to <b>1.50</b>.</p>
+      <ul>
+        <li><b>Fair live value:</b> £40 ÷ 1.50 = <b>£26.67</b>.</li>
+        <li><b>Typical bookmaker cash out:</b> often around <b>£23–£25</b>, because the bookmaker builds an extra margin into live cash-out prices.</li>
+      </ul>
+      <table class="ref">
+        <thead><tr><th>Scenario (£10 at 4.00)</th><th>Live win odds</th><th>Fair value</th><th>Typical cash out</th></tr></thead>
+        <tbody>
+          <tr><td>Ahead 1-0 at 60 mins</td><td>1.50</td><td>£26.67</td><td>~£24.00</td></tr>
+          <tr><td>Level 0-0 at half-time</td><td>3.20</td><td>£12.50</td><td>~£11.20</td></tr>
+          <tr><td>1-0 down at 70 mins</td><td>12.00</td><td>£3.33</td><td>~£2.50</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Why regular cash out costs you over time</h2>
+      <p>You already paid the bookmaker's margin when you placed the original bet. Cashing out means paying a second, usually steeper live margin on top. Over a season, repeatedly cashing out reduces long-term returns compared with letting bets run — or only staking an amount you're comfortable seeing through to full time.</p>
+
+      <h2>Partial cash out and exchange alternatives</h2>
+      <ul>
+        <li><b>Partial cash out</b> lets you settle part of your stake and leave the rest running, though the cashed-out slice still carries the extra margin.</li>
+        <li><b>Laying off on an exchange</b> (see <a href="lay-betting.html">lay betting explained</a>) achieves a similar result at a much smaller margin, though you need a funded exchange account and enough liquidity.</li>
+        <li><b>Suspended markets:</b> bookmakers suspend cash out during goals, VAR checks and red cards, so it's never always available when you want it.</li>
+      </ul>
+""",
+    ),
+    dict(
+        slug="bet-builders",
+        title="Bet builders explained: how same-game multis work",
+        short="Bet builders",
+        desc="How football bet builders (same-game accumulators) work, why correlated legs change the odds, why margins are higher than match odds, and key settlement rules.",
+        lead="A bet builder combines several selections from the same football match into a single bet — such as a team to win, both teams to score and a player to have a shot on target.",
+        body="""
+      <h2>Why the odds don't simply multiply</h2>
+      <p>In a normal <a href="accumulators.html">accumulator</a> across separate matches, the selections are independent so the odds multiply cleanly. Inside one match, events are linked: if Arsenal win 3-0, their striker is much more likely to have scored and over 2.5 goals has already landed. Bookmakers use pricing models to adjust for that overlap, so the combined bet builder price is lower than multiplying the individual prices.</p>
+
+      <h2>Margins are usually much steeper</h2>
+      <p>On a standard Premier League match result (home, draw, away), UK bookmakers typically charge a <b>3–6% margin</b>. On multi-leg bet builders, pricing is far less transparent and the built-in margin can easily be several times higher, because you can't easily compare identical custom combinations across 20 bookmakers.</p>
+      <table class="ref">
+        <thead><tr><th>Market type</th><th>Typical margin</th><th>Easy to compare?</th></tr></thead>
+        <tbody>
+          <tr><td>Match result (1X2)</td><td>~3–6%</td><td>Yes — identical market everywhere</td></tr>
+          <tr><td>2-way totals / BTTS</td><td>~4–7%</td><td>Yes — standard lines</td></tr>
+          <tr><td>Custom bet builders</td><td>Often 15–30%+</td><td>Harder — rules and legs vary</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Rules to check before placing one</h2>
+      <ul>
+        <li><b>90 minutes only:</b> nearly all football bet builders settle on normal time plus stoppage time, not extra time or penalties.</li>
+        <li><b>Void player legs:</b> if a player in your bet builder doesn't start, some bookmakers void just that leg and recalculate the price, while others void the entire bet builder.</li>
+        <li><b>Opta / official stats:</b> shots on target, tackles and fouls are settled by the bookmaker's chosen stats provider (often Opta), which may differ from what commentators call live.</li>
+      </ul>
+      <p>Pitchside Odds currently compares match result (1X2) prices across 20+ UK bookmakers. If you place bet builders, check the same combination at two or three bookmakers — prices for identical legs can differ widely.</p>
+""",
+    ),
+    dict(
+        slug="lay-betting",
+        title="Lay betting on exchanges explained: backing a result not to happen",
+        short="Lay betting",
+        desc="How lay betting works on Betfair Exchange, Smarkets and Matchbook, how liability is calculated, how exchange commission works, and worked examples.",
+        lead="On a betting exchange you don't just back a team to win — you can also lay a result, which means betting that it will not happen.",
+        body="""
+      <h2>Back vs lay</h2>
+      <p>When you <b>back</b> Arsenal to win, you win if Arsenal win. When you <b>lay</b> Arsenal to win, you're acting like the bookmaker: you win if the match ends in a draw or an away win, and you lose if Arsenal win.</p>
+
+      <h2>Understanding liability</h2>
+      <p>With a lay bet, the <b>backer's stake</b> is what you stand to win (minus commission). Your <b>liability</b> is what you risk losing if the selection wins:</p>
+      <p style="text-align:center"><b>liability = lay stake × (lay odds − 1)</b></p>
+      <table class="ref">
+        <thead><tr><th>Lay stake (to win)</th><th>Lay odds</th><th>Your liability (at risk)</th><th>If selection wins</th><th>If selection loses (2% comm)</th></tr></thead>
+        <tbody>
+          <tr><td>£10</td><td>1.50</td><td>£5.00</td><td>-£5.00</td><td>+£9.80</td></tr>
+          <tr><td>£10</td><td>2.00</td><td>£10.00</td><td>-£10.00</td><td>+£9.80</td></tr>
+          <tr><td>£10</td><td>3.50</td><td>£25.00</td><td>-£25.00</td><td>+£9.80</td></tr>
+          <tr><td>£10</td><td>6.00</td><td>£50.00</td><td>-£50.00</td><td>+£9.80</td></tr>
+        </tbody>
+      </table>
+      <p>Notice how quickly liability grows at bigger odds. Always check the liability figure before confirming a lay bet.</p>
+
+      <h2>Exchange commission</h2>
+      <p>Exchanges charge commission on net winnings in a market, not on losing bets. Standard UK rates are <b>2%</b> on Smarkets and Matchbook and <b>5%</b> on Betfair Exchange (some customers get lower rates via promotions or plans). On Pitchside Odds, we take exchange commission off back prices automatically so exchange odds can be compared fairly alongside bookmakers.</p>
+      <p>If you're calculating lay stakes for a qualifying bet or a free bet, try our <a href="../calculators/free-bet-calculator.html">free bet &amp; lay calculator</a>.</p>
 """,
     ),
 ]
@@ -254,6 +381,6 @@ def build(bp, out_dir):
     </article>"""
     (gdir / "index.html").write_text(
         bp.page(f"Football betting guides | {bp.SITE_NAME}",
-                "Plain-English guides to football betting: odds, both teams to score, over/under goals, accumulators, Asian handicap, each-way and draw no bet.",
+                "Plain-English guides to football betting: odds, value betting, cash out, bet builders, lay betting, BTTS, over/under goals, accumulators, Asian handicap, each-way and draw no bet.",
                 base, hub, "../"), encoding="utf-8")
     return [base] + urls

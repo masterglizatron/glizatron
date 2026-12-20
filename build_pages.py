@@ -39,6 +39,11 @@ try:  # betting guides (guides/*.html)
 except Exception:
     guides = None
 
+try:  # betting calculators (calculators/*.html)
+    import calculators
+except Exception:
+    calculators = None
+
 try:  # optional: per-match share images need Pillow
     import share_images
 except Exception:
@@ -247,7 +252,7 @@ def page(title, description, canonical, body, root, image=None):
     <div class="topin">
       <a class="brand" href="{root}"><span class="logo" aria-hidden="true"></span><span>{esc(SITE_NAME)}</span></a>
       <nav class="top-links" aria-label="Site">
-        <a href="{root}">Odds</a><a href="{root}best-bets.html">Best bets</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}guides/">Guides</a>
+        <a href="{root}">Odds</a><a href="{root}best-bets.html">Best bets</a><a href="{root}offers.html">Free bets</a><a href="{root}team/">Teams</a><a href="{root}calculators/">Calculators</a><a href="{root}guides/">Guides</a>
         <button class="icon-btn" data-theme-toggle aria-label="Switch light or dark mode" title="Light / dark"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.4A5.5 5.5 0 0 1 13.4 3.1L12 3Z"/></svg></button>
       </nav>
     </div>
@@ -258,7 +263,7 @@ def page(title, description, canonical, body, root, image=None):
   <footer>
     <div class="footin">
       <ul class="foot-links">
-        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
+        <li><a href="{root}">Odds</a></li><li><a href="{root}matches.html">All matches</a></li><li><a href="{root}offers.html">Free bets</a></li><li><a href="{root}how-odds-work.html">How odds work</a></li><li><a href="{root}best-bets.html">Best bets</a></li><li><a href="{root}calculators/">Calculators</a></li><li><a href="{root}guides/">Guides</a></li><li><a href="{root}team/">Teams</a></li><li><a href="{root}about.html">About</a></li>
         <li><a href="{root}responsible-gambling.html">Responsible gambling</a></li><li><a href="{root}privacy.html">Privacy</a></li><li><a href="{root}terms.html">Terms</a></li><li><a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">Follow us on X</a></li><li><a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a></li>
       </ul>
       <p><b>18+ only.</b> We compare prices and do not take bets. Odds change quickly: always check the price on the bookmaker's site before you bet. Some links are affiliate links: we may earn a commission at no cost to you (<a href="{root}about.html#affiliate-disclosure">how we make money</a>). Need help? Call the National Gambling Helpline on 0808 8020 133.</p>
@@ -535,6 +540,11 @@ def main():
             urls += [(u, None) for u in guides.build(sys.modules[__name__], OUT)]
         except Exception as e:  # a guide problem must never stop the odds update
             print("guides skipped:", e)
+    if calculators:
+        try:
+            urls += [(u, None) for u in calculators.build(sys.modules[__name__], OUT)]
+        except Exception as e:  # a calculator problem must never stop the odds update
+            print("calculators skipped:", e)
     if teams:
         try:
             urls += teams.build(sys.modules[__name__], OUT, by_league, newest or NOW)

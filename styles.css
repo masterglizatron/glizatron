@@ -537,3 +537,34 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; color: var(--muted
 .follow-x{margin:0 0 16px;padding:12px 16px;border:1px solid var(--line,#2a3350);border-radius:12px;font-size:14px}
 .mp-card .follow-x{margin:12px 0 0}
 .follow-x a{font-weight:600}
+
+/* Betting calculators */
+.calc-box{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;align-items:end}
+.calc-grid.two{grid-template-columns:minmax(150px,220px) 1fr}
+.calc-box label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600}
+.calc-box input,.calc-box select{font:inherit;font-size:16px;font-weight:700;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);width:100%}
+.calc-box input:focus,.calc-box select:focus{outline:2px solid var(--accent);border-color:transparent}
+.calc-seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.calc-seg button{font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.calc-seg button.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.calc-actions-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.calc-btn{font:inherit;font-size:13.5px;font-weight:700;padding:9px 13px;border-radius:8px;border:1px solid transparent;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.calc-btn.ghost{background:var(--panel);color:var(--text);border-color:var(--line)}
+.calc-btn.ghost:hover{border-color:var(--accent)}
+.calc-btn.sm{font-size:12.5px;padding:5px 9px}
+.calc-legs{display:grid;gap:8px;margin-bottom:14px}
+.calc-leg{display:grid;grid-template-columns:56px 1fr 125px 36px;gap:8px;align-items:center}
+.calc-leg .leg-num{font-size:12.5px;font-weight:700;color:var(--muted)}
+.calc-del{font:inherit;font-size:18px;line-height:1;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.calc-del:hover:not(:disabled){border-color:var(--err);color:var(--err)}
+.calc-del:disabled{opacity:.35;cursor:not-allowed}
+.calc-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;font-variant-numeric:tabular-nums}
+.calc-kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:flex;flex-direction:column;gap:3px}
+.calc-kpi span{font-size:12px;color:var(--muted)}
+.calc-kpi b{font-size:18px;letter-spacing:-0.01em}
+.calc-box .good{color:var(--accent)}
+.calc-box .bad{color:var(--err)}
+.calc-edge{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.calc-edge input{max-width:220px}
+@media (max-width:640px){.calc-grid.two{grid-template-columns:1fr}.calc-leg{grid-template-columns:46px 1fr 104px 34px}}
