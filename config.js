@@ -21,6 +21,14 @@ window.ODDS_CONFIG = {
     cloudflareToken: "a80bf6bd8ff542ac86efb92534cebe5f"
   },
 
+  // Weekly Friday newsletter sign-up box (shown across the site).
+  // Paste a free Buttondown, Beehiiv, MailerLite or Substack embed/form URL into actionUrl
+  // to collect subscribers directly; leave empty to use a one-click email fallback to owner.email.
+  newsletter: {
+    actionUrl: "",
+    provider: ""
+  },
+
   // Free key from https://the-odds-api.com. Leave empty to show sample data.
   // NOTE: a key put here is visible to anyone who opens the site. For a public
   // site, leave this empty: the GitHub workflow fetches odds with fetch_odds.py.

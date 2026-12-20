@@ -108,9 +108,22 @@ def main():
         posts.append(("Value watch", value_post(values)))
     for a in sures[:1]:
         posts.append(("Sure bet", sure_post(a)))
-    posts.append(("Guide (any day)", "\n".join([
-        "What do 5/2 and 3.50 actually mean, and how much does a £10 bet return?",
-        "Our plain-English guide, with a free odds converter:", f"{bp.SITE_URL}how-odds-work.html", FOOT])))
+    evergreen = [
+        ("Guide: How odds work", "What do 5/2 and 3.50 actually mean, and how much does a £10 bet return?\nOur plain-English guide, with a free odds converter:", "how-odds-work.html"),
+        ("Guide: Value betting", "A value bet isn't a tip that a team will win — it's a price set above the true fair probability.\nHow value betting actually works:", "guides/value-betting.html"),
+        ("Guide: Accumulators", "Four teams at 2.00 in an acca pay 16.00, with a 1 in 16 chance if each is 50/50 — and bookmaker margins multiply too.\nHow accas really add up:", "guides/accumulators.html"),
+        ("Calculator: Acca calculator", "Building a weekend acca? Check combined odds, void legs and implied win chance in seconds with our free calculator:", "calculators/acca-calculator.html"),
+        ("Data: UK bookmaker margins", "Which UK bookmakers actually take the smallest cut on football odds?\nOur live margins table updates with every odds refresh:", "bookmaker-margins.html"),
+        ("Calculator: No-vig fair odds", "Want to see how much margin a bookmaker is taking on a match?\nStrip out the overround with our free no-vig calculator:", "calculators/no-vig-calculator.html"),
+        ("Guide: Cash out", "Cashing out a bet pays a second bookmaker margin on top of the first.\nHow bookmakers price cash out (with worked numbers):", "guides/cash-out.html"),
+        ("Guide: Bet builders", "Why same-game bet builders don't simply multiply odds — and why their margins are usually much steeper than match odds:", "guides/bet-builders.html"),
+        ("Guide: Lay betting", "How lay betting works on UK exchanges, how liability grows at bigger odds, and how commission affects returns:", "guides/lay-betting.html"),
+        ("Calculator: Each-way", "Short-priced each-way picks can lose money even when they place.\nCheck win and place returns for any terms with our free calculator:", "calculators/each-way-calculator.html"),
+        ("Calculator: Free bet lay", "Working out a qualifying bet or free bet lay stake on Smarkets, Matchbook or Betfair?\nFree SNR/SR lay calculator (commission included):", "calculators/free-bet-calculator.html"),
+        ("Guide: Asian handicap", "Asian handicap -0.75 explained in one table: what you get back for a 1-goal win, a draw and a loss:", "guides/asian-handicap.html"),
+    ]
+    label, blurb, rel_url = evergreen[now.isocalendar()[1] % len(evergreen)]
+    posts.append((f"{label} (any day)", f"{blurb}\n{bp.SITE_URL}{rel_url}\n{FOOT}"))
 
     stamp = now.strftime("%Y-%m-%d")
     out = [f"# Posts for {stamp}", "", "Back to [[Marketing Plan]]. Made from the live odds at "

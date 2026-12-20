@@ -8,7 +8,8 @@ today, so guides must not claim we compare other markets.
 
 RG = """      <div class="callout warn">
         <p style="margin:0"><b>Betting should be entertainment, not a way to make money.</b> Set a budget, never chase losses, and take a break if it stops being fun. Free, confidential help: 0808 8020 133, 24/7. <a href="../responsible-gambling.html">More help and tools</a>.</p>
-      </div>"""
+      </div>
+      <section class="nl-box" data-newsletter></section>"""
 
 GUIDES = [
     dict(

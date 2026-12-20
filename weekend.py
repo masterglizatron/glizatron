@@ -19,7 +19,8 @@ X_URL = "https://x.com/Pitchsideodds"
 TG_URL = "https://t.me/pitchsideodds"
 FOLLOW = (f'<p class="follow-x">Get the Bet of the Weekend every Friday and the result every Monday: follow '
           f'<a href="{X_URL}" target="_blank" rel="noopener me"><b>@Pitchsideodds</b> on X</a> or join us '
-          f'<a href="{TG_URL}" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>')
+          f'<a href="{TG_URL}" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>'
+          '<section class="nl-box" data-newsletter></section>')
 
 MIN_BOOKS = 8
 MIN_ODDS, MAX_ODDS = 1.40, 7.00

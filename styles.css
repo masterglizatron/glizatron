@@ -590,3 +590,15 @@ footer { border-top: 1px solid var(--line); margin-top: 20px; color: var(--muted
 .good{color:var(--accent)}
 .bad{color:var(--err)}
 @media (max-width:720px){.bet-form{grid-template-columns:1fr 1fr}.bet-form button{grid-column:1 / -1}}
+
+/* Weekly newsletter sign-up box */
+.nl-box{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;padding:16px 18px;margin:18px 0}
+.doc .nl-box,.mp-card .nl-box{background:var(--panel-2)}
+.nl-head h3{margin:0 0 4px;font-size:16.5px}
+.nl-head p{margin:0 0 12px;font-size:13.5px;color:var(--muted);line-height:1.5}
+.nl-form{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.nl-form input{flex:1 1 220px;font:inherit;font-size:14.5px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
+.doc .nl-form input{background:var(--panel)}
+.nl-form input:focus{outline:2px solid var(--accent);border-color:transparent}
+.nl-form button{padding:9px 16px;font-size:14px;white-space:nowrap}
+.nl-msg{margin:9px 0 0;font-size:12.5px;line-height:1.45}

@@ -12,7 +12,8 @@ RG_ROOT = """      <div class="callout warn">
 
 FOLLOW = ('<p class="follow-x">Get the Bet of the Weekend every Friday and the result every Monday: follow '
           '<a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me"><b>@Pitchsideodds</b> on X</a> or join us '
-          '<a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>')
+          '<a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">on <b>Telegram</b></a>.</p>'
+          '<section class="nl-box" data-newsletter></section>')
 
 
 def build(bp, out_dir, by_league, fetched):

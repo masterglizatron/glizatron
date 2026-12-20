@@ -72,8 +72,44 @@
     document.querySelectorAll("[data-if-no-offers]").forEach(el => { el.hidden = !!list.length; });
   }
 
+  function renderNewsletter() {
+    const nl = CFG.newsletter || {};
+    const action = /^https:\/\//.test(nl.actionUrl || "") ? nl.actionUrl : "";
+    const emailTo = (CFG.owner || {}).email || "hello@pitchsideodds.com";
+    document.querySelectorAll("[data-newsletter]").forEach(box => {
+      if (box.dataset.nlInit) return;
+      box.dataset.nlInit = "1";
+      box.innerHTML = `
+        <div class="nl-head">
+          <h3>Free Friday email: Bet of the Weekend &amp; best UK prices</h3>
+          <p>One short email every Friday morning: our locked Bet of the Weekend, Monday's public track record, and the week's sharpest UK bookmaker margins. No spam, unsubscribe any time.</p>
+        </div>
+        <form class="nl-form"${action ? ` action="${escH(action)}" method="post" target="_blank"` : ""}>
+          <input type="email" name="email" placeholder="you@example.com" aria-label="Email address for weekly newsletter" required autocomplete="email">
+          <button type="submit" class="go">Subscribe free</button>
+        </form>
+        <p class="nl-msg muted" aria-live="polite">18+ only · Please gamble responsibly. Prefer instant updates? Join <a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a> or follow <a href="https://x.com/Pitchsideodds" target="_blank" rel="noopener me">@Pitchsideodds</a>.</p>`;
+      const form = box.querySelector("form");
+      const msg = box.querySelector(".nl-msg");
+      form.addEventListener("submit", e => {
+        const val = (form.querySelector("input").value || "").trim();
+        if (!val || !val.includes("@")) { e.preventDefault(); return; }
+        if (action) {
+          msg.textContent = "Thanks — check your inbox to confirm your Friday email subscription.";
+          return;
+        }
+        e.preventDefault();
+        const subj = encodeURIComponent("Subscribe to Pitchside Odds Weekly");
+        const body = encodeURIComponent(`Please add ${val} to the free Pitchside Odds Friday newsletter.\n\n(18+ confirmed)`);
+        location.href = `mailto:${emailTo}?subject=${subj}&body=${body}`;
+        msg.innerHTML = `Opening your email app to confirm <b>${escH(val)}</b> — or email <a href="mailto:${escH(emailTo)}">${escH(emailTo)}</a> directly. You can also get every pick on <a href="https://t.me/pitchsideodds" target="_blank" rel="noopener me">Telegram</a>.`;
+      });
+    });
+  }
+
   function fill() {
     renderOffers();
+    renderNewsletter();
     const owner = CFG.owner || {};
     document.querySelectorAll("[data-owner-name]").forEach(el => { if (owner.name) el.textContent = owner.name; });
     document.querySelectorAll("[data-owner-email]").forEach(el => {
