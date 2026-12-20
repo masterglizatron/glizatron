@@ -133,7 +133,129 @@ def build(bp, out_dir, by_league):
     for t in TOURNAMENTS:
         write_tournament(bp, out_dir, t, by_key)
         urls.append(f"{bp.SITE_URL}{t['slug']}.html")
+    urls.extend(write_daily_hubs(bp, out_dir, by_league, today))
     return urls, "".join(links)
+
+
+def write_daily_hubs(bp, out_dir, by_league, today):
+    """Build permanent high-volume SEO hubs: todays-football-odds.html and weekend-football-odds.html."""
+    urls = []
+    # 1. Today's football odds
+    tod_games = sorted(
+        ((lg, a) for lg, items in by_league for a in items if bp.uk_time(a["kickoff"]).date() == today),
+        key=lambda g: (g[1]["kickoff"], g[0]["name"]),
+    )
+    tom_date = today + timedelta(days=1)
+    tom_games = sorted(
+        ((lg, a) for lg, items in by_league for a in items if bp.uk_time(a["kickoff"]).date() == tom_date),
+        key=lambda g: (g[1]["kickoff"], g[0]["name"]),
+    )
+    tod_url = f"{bp.SITE_URL}todays-football-odds.html"
+    tod_label = f"{today:%A} {today.day} {today:%B %Y}"
+    tod_vals = sorted(((lg, a, i) for lg, a in tod_games for i in range(3) if bp.is_value(a, i) and len(a["books"]) >= 5),
+                      key=lambda r: -r[1]["best"][r[2]]["edge"])[:8]
+    tod_faq = [
+        ("Which football matches are on today?",
+         f"There {'is 1 upcoming match' if len(tod_games) == 1 else f'are {len(tod_games)} upcoming matches'} priced for {tod_label} across the Premier League, Championship, Champions League and top European leagues."
+         if tod_games else f"All of today's scheduled matches ({tod_label}) have already kicked off or none are scheduled across our 7 leagues. Tomorrow's priced fixtures are listed below."),
+        ("How often are today's football odds updated?",
+         "Odds are refreshed daily and every hour in the three hours before kick-off when starting line-ups and late team news move prices most."),
+        ("Which UK bookmaker has the best football odds today?",
+         "No single bookmaker is top price on every match. Tap any fixture to compare 20+ UK bookmakers and exchanges side by side, or check our live UK bookmaker margins table."),
+    ]
+    tod_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in tod_faq
+    ]}, ensure_ascii=False).replace("</", "<\\/")
+    tod_main = (
+        f'<section class="mp-card"><h2>Today\'s matches ({len(tod_games)})</h2>{weekend.big_table(bp, tod_games)}'
+        f'<p class="muted botw-small" style="margin:8px 0 0">Tap any match to compare all 20+ UK bookmakers and commission-adjusted exchanges.</p></section>'
+    ) if tod_games else (
+        '<section class="mp-card"><p style="margin:0">No upcoming matches remain to kick off today (match pages retire at kick-off because pre-match odds are out of date). '
+        'See tomorrow\'s fixtures below or browse <a href="weekend-football-odds.html">this weekend\'s football odds</a>.</p></section>'
+    )
+    tom_sec = (
+        f'<section class="mp-card"><h2>Tomorrow\'s football odds ({len(tom_games)})</h2>{weekend.big_table(bp, tom_games[:15])}</section>'
+    ) if tom_games else ""
+    tod_body = f"""    <p class="crumbs"><a href="./">Home</a> › Today's football odds</p>
+    {bp.crumbs_ld([("Home", bp.SITE_URL), ("Today's football odds", tod_url)])}
+    <script type="application/ld+json">{tod_ld}</script>
+    <div class="mp-head"><div><h1>Today's football odds ({today.day} {today:%b %Y})</h1>
+      <div class="mp-meta">{tod_label} · best prices from 20+ UK bookmakers &amp; exchanges · updated hourly before kick-off</div></div>
+      <div class="mp-actions"><a class="go" href="./">Live odds board</a></div></div>
+    {f'<section class="mp-card"><h2>Today\'s value prices</h2>{weekend.value_table(bp, tod_vals)}<p class="muted botw-small" style="margin:8px 0 0">Value means a price is above our fair estimate, never a tip that will win.</p></section>' if tod_vals else ''}
+    {tod_main}
+    {tom_sec}
+    <section class="mp-card"><h2>More odds &amp; tools</h2>
+      <p style="margin:0"><a href="weekend-football-odds.html">Weekend football odds</a> · <a href="best-bets.html">Best bets &amp; track record</a> · <a href="bookmaker-margins.html">UK bookmaker margins</a> · <a href="calculators/acca-calculator.html">Acca calculator</a></p>
+      {weekend.FOLLOW}
+    </section>
+    <section class="mp-card"><h2>Today's football odds: questions</h2>
+      {''.join(f'<h3 style="margin:12px 0 4px;font-size:15.5px">{bp.esc(q)}</h3><p style="margin:0">{bp.esc(ans)}</p>' for q, ans in tod_faq)}
+    </section>
+    <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget and never chase losses. Free, confidential help 24/7: 0808 8020 133. <a href="responsible-gambling.html">More help and tools</a>.</p></section>"""
+    (out_dir / "todays-football-odds.html").write_text(
+        bp.page(
+            f"Today's football odds: best UK prices ({today.day} {today:%b %Y}) | {bp.SITE_NAME}",
+            f"Compare today's football odds across 20+ UK bookmakers and exchanges for {tod_label}. Best home, draw and away prices updated hourly before kick-off.",
+            tod_url, tod_body, "./",
+        ),
+        encoding="utf-8",
+    )
+    urls.append(tod_url)
+
+    # 2. This weekend's football odds
+    start, end, _ = weekend.window(bp)
+    wk_games = sorted(
+        ((lg, a) for lg, items in by_league for a in items if start <= bp.uk_time(a["kickoff"]) < end),
+        key=lambda g: (g[1]["kickoff"], g[0]["name"]),
+    )
+    wk_url = f"{bp.SITE_URL}weekend-football-odds.html"
+    last_d = end - timedelta(days=1)
+    wk_dates = f"{start:%a} {start.day} {start:%b} – {last_d:%a} {last_d.day} {last_d:%b %Y}"
+    rank = {k: n for n, k in enumerate(weekend.PRIORITY)}
+    wk_leagues = sorted({lg["key"]: lg for lg, _ in wk_games}.values(), key=lambda lg: rank.get(lg["key"], 99))
+    wk_tables = "".join(
+        f'<section class="mp-card"><h2>{bp.esc(lg["name"])} weekend odds</h2>'
+        f'{weekend.big_table(bp, [(l, a) for l, a in wk_games if l["key"] == lg["key"]])}</section>'
+        for lg in wk_leagues
+    )
+    wk_faq = [
+        ("Which weekend football matches are compared?",
+         f"We compare all {len(wk_games)} upcoming Friday–Sunday matches across the Premier League, Championship, La Liga, Serie A, Bundesliga and Ligue 1 ({wk_dates})."
+         if wk_games else "Weekend match odds appear here as soon as UK bookmakers price Friday–Sunday fixtures, usually by Tuesday."),
+        ("Where can I see this weekend's Bet of the Weekend?",
+         "Our mathematical Bet of the Weekend pick (locked every Friday morning with a complete public track record) lives on our Best Bets page."),
+        ("How do I compare a weekend accumulator across UK bookmakers?",
+         "Use the live bet slip on the Pitchside Odds home page to compare full combined accumulator odds across every UK bookmaker that prices all your legs."),
+    ]
+    wk_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in wk_faq
+    ]}, ensure_ascii=False).replace("</", "<\\/")
+    wk_body = f"""    <p class="crumbs"><a href="./">Home</a> › Weekend football odds</p>
+    {bp.crumbs_ld([("Home", bp.SITE_URL), ("Weekend football odds", wk_url)])}
+    <script type="application/ld+json">{wk_ld}</script>
+    <div class="mp-head"><div><h1>Weekend football odds</h1>
+      <div class="mp-meta">{wk_dates} · {len(wk_games)} upcoming matches · best prices from 20+ UK bookmakers &amp; exchanges</div></div>
+      <div class="mp-actions"><a class="go" href="best-bets.html">Best bets &amp; acca compare</a></div></div>
+    {wk_tables or '<section class="mp-card"><p style="margin:0">No Friday–Sunday fixtures are priced yet — check <a href="matches.html">all upcoming matches</a> or <a href="todays-football-odds.html">today\'s football odds</a>.</p></section>'}
+    <section class="mp-card"><h2>Weekend tools</h2>
+      <p style="margin:0"><a href="best-bets.html">Bet of the Weekend &amp; public record</a> · <a href="todays-football-odds.html">Today's football odds</a> · <a href="bookmaker-margins.html">UK bookmaker margins</a> · <a href="calculators/acca-calculator.html">Free acca calculator</a></p>
+      {weekend.FOLLOW}
+    </section>
+    <section class="mp-card"><h2>Weekend football odds: questions</h2>
+      {''.join(f'<h3 style="margin:12px 0 4px;font-size:15.5px">{bp.esc(q)}</h3><p style="margin:0">{bp.esc(ans)}</p>' for q, ans in wk_faq)}
+    </section>
+    <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Set a budget before the weekend and stick to it. Free, confidential help 24/7: 0808 8020 133. <a href="responsible-gambling.html">More help and tools</a>.</p></section>"""
+    (out_dir / "weekend-football-odds.html").write_text(
+        bp.page(
+            f"Weekend football odds: best UK prices ({start.day}–{last_d.day} {last_d:%b}) | {bp.SITE_NAME}",
+            f"Compare weekend football odds ({wk_dates}) across 20+ UK bookmakers for {len(wk_games)} Premier League, Championship and European matches.",
+            wk_url, wk_body, "./",
+        ),
+        encoding="utf-8",
+    )
+    urls.append(wk_url)
+    return urls
 
 
 def write_tournament(bp, out_dir, t, by_key):
