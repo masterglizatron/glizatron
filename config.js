@@ -18,7 +18,7 @@ window.ODDS_CONFIG = {
   //  - Cloudflare Web Analytics (cloudflare.com/web-analytics): the token from its JS snippet
   analytics: {
     goatcounter: "",
-    cloudflareToken: ""
+    cloudflareToken: "a80bf6bd8ff542ac86efb92534cebe5f"
   },
 
   // Free key from https://the-odds-api.com. Leave empty to show sample data.
