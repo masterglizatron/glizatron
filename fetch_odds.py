@@ -41,6 +41,15 @@ force = os.environ.get("FETCH_ALL") == "1"
 config = (HERE / "config.js").read_text(encoding="utf-8")
 region = re.search(r'region:\s*"([^"]+)"', config).group(1)
 leagues = re.findall(r'\{\s*key:\s*"([^"]+)",\s*name:\s*"([^"]+)"', config)
+_ex = re.search(r'excludedBookmakers:\s*\[(.*?)\]', config, re.S)
+EXCLUDED = set(re.findall(r'"([^"]+)"', _ex.group(1))) if _ex else set()
+
+
+def drop_excluded(events):
+    """Remove bookmakers we don't show (no affiliate programme), so they never reach the site."""
+    for ev in events:
+        ev["bookmakers"] = [b for b in ev.get("bookmakers", []) if b.get("key") not in EXCLUDED]
+    return events
 
 out = HERE / "data"
 out.mkdir(exist_ok=True)
@@ -116,7 +125,7 @@ for league_key, name in leagues:
             for m in b.get("markets", []):
                 for o in m.get("outcomes", []):
                     o["open_price"] = seen.get(f'{ev["id"]}|{b["key"]}|{m["key"]}|{o["name"]}', o["price"])
-    path.write_text(json.dumps({"fetched": int(time.time() * 1000), "events": events}))
+    path.write_text(json.dumps({"fetched": int(time.time() * 1000), "events": drop_excluded(events)}))
     fetched_any = True
     daily_any = daily_any or daily
     print(f"{name}: {len(events)} matches ({'daily' if daily else 'matchday'} refresh), {left} credits left")

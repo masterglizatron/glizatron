@@ -399,7 +399,7 @@ CALCULATORS = [
         <li><b>Stake limits and voids.</b> Bookmakers may limit your stake, reject a bet, or void palpable pricing errors — and different bookmakers sometimes have different settlement rules (for example on abandoned games).</li>
         <li><b>Account restrictions.</b> Consistently backing off-market prices often leads UK bookmakers to restrict or close accounts.</li>
       </ul>
-      <p>Pitchside Odds automatically checks for 100%+ combined payouts across 20+ UK bookmakers on the <a href="../">live odds board</a>.</p>
+      <p>Pitchside Odds automatically checks for 100%+ combined payouts across 15+ UK bookmakers on the <a href="../">live odds board</a>.</p>
 
       <script>
       (() => {{
@@ -490,7 +490,7 @@ CALCULATORS = [
           <span class="muted" style="font-size:12.5px">Commission preset:</span>
           <button type="button" class="calc-btn ghost sm" data-comm="0">0%</button>
           <button type="button" class="calc-btn ghost sm" data-comm="2">2% (Smarkets / Matchbook)</button>
-          <button type="button" class="calc-btn ghost sm" data-comm="5">5% (Betfair)</button>
+          <button type="button" class="calc-btn ghost sm" data-comm="5">5%</button>
         </div>
         <div class="calc-kpis" id="fb-out" aria-live="polite"></div>
         <div id="fb-table" style="margin-top:12px"></div>

@@ -200,7 +200,7 @@ def build(bp, out_dir, by_league, fetched):
                 "name": "Are betting exchange commissions included in this comparison?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "Yes. Standard UK exchange commissions (Betfair Exchange 5%, Smarkets 2%, Matchbook 2%) are deducted from exchange prices before calculating payout and margin so the comparison with traditional bookmakers is fair."
+                    "text": "Yes. Standard UK exchange commissions (Smarkets 2%, Matchbook 2%) are deducted from exchange prices before calculating payout and margin so the comparison with traditional bookmakers is fair."
                 },
             },
         ],
@@ -225,7 +225,7 @@ def build(bp, out_dir, by_league, fetched):
       </div>
 
       <h2>Betting exchanges (after standard UK commission)</h2>
-      <p class="muted" style="margin-top:0">Exchange back prices are adjusted for standard commission (Betfair 5%, Smarkets 2%, Matchbook 2%). "Best-price %" here compares against every bookmaker and exchange.</p>
+      <p class="muted" style="margin-top:0">Exchange back prices are adjusted for standard commission (Smarkets 2%, Matchbook 2%). "Best-price %" here compares against every bookmaker and exchange.</p>
       <div style="overflow-x:auto">
         <table class="books">
           <thead><tr><th>Exchange</th><th>Avg payout</th><th>Avg margin</th><th>Best-price %</th><th>Premier League</th><th>Matches</th></tr></thead>
@@ -428,7 +428,7 @@ def _build_reviews(bp, out_dir, books_list, ex_list, uk_avg_payout, fetched):
     (bdir / "index.html").write_text(
         bp.page(
             f"UK bookmaker football odds reviews & live payouts | {bp.SITE_NAME}",
-            "Data-backed UK football bookmaker reviews ranked by live average payout percentage, margin and best-price frequency across 20+ UK bookmakers and exchanges.",
+            "Data-backed UK football bookmaker reviews ranked by live average payout percentage, margin and best-price frequency across 15+ UK bookmakers and exchanges.",
             base, hub, "../",
         ),
         encoding="utf-8",

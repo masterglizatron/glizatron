@@ -300,14 +300,14 @@ GUIDES = [
         <li><b>Void player legs:</b> if a player in your bet builder doesn't start, some bookmakers void just that leg and recalculate the price, while others void the entire bet builder.</li>
         <li><b>Opta / official stats:</b> shots on target, tackles and fouls are settled by the bookmaker's chosen stats provider (often Opta), which may differ from what commentators call live.</li>
       </ul>
-      <p>Pitchside Odds currently compares match result (1X2) prices across 20+ UK bookmakers. If you place bet builders, check the same combination at two or three bookmakers — prices for identical legs can differ widely.</p>
+      <p>Pitchside Odds currently compares match result (1X2) prices across 15+ UK bookmakers. If you place bet builders, check the same combination at two or three bookmakers — prices for identical legs can differ widely.</p>
 """,
     ),
     dict(
         slug="lay-betting",
         title="Lay betting on exchanges explained: backing a result not to happen",
         short="Lay betting",
-        desc="How lay betting works on Betfair Exchange, Smarkets and Matchbook, how liability is calculated, how exchange commission works, and worked examples.",
+        desc="How lay betting works on betting exchanges such as Smarkets and Matchbook, how liability is calculated, how exchange commission works, and worked examples.",
         lead="On a betting exchange you don't just back a team to win — you can also lay a result, which means betting that it will not happen.",
         body="""
       <h2>Back vs lay</h2>
@@ -328,7 +328,7 @@ GUIDES = [
       <p>Notice how quickly liability grows at bigger odds. Always check the liability figure before confirming a lay bet.</p>
 
       <h2>Exchange commission</h2>
-      <p>Exchanges charge commission on net winnings in a market, not on losing bets. Standard UK rates are <b>2%</b> on Smarkets and Matchbook and <b>5%</b> on Betfair Exchange (some customers get lower rates via promotions or plans). On Pitchside Odds, we take exchange commission off back prices automatically so exchange odds can be compared fairly alongside bookmakers.</p>
+      <p>Exchanges charge commission on net winnings in a market, not on losing bets. Standard UK rates are <b>2%</b> on Smarkets and Matchbook (some customers get lower rates via promotions or plans). On Pitchside Odds, we take exchange commission off back prices automatically so exchange odds can be compared fairly alongside bookmakers.</p>
       <p>If you're calculating lay stakes for a qualifying bet or a free bet, try our <a href="../calculators/free-bet-calculator.html">free bet &amp; lay calculator</a>.</p>
 """,
     ),

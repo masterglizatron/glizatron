@@ -11,8 +11,7 @@ window.SAMPLE_ODDS = (() => {
     soccer_uefa_champs_league: ["Real Madrid","Manchester City","Bayern Munich","Arsenal","Paris Saint Germain","Liverpool","Barcelona","Inter Milan","Chelsea","Atlético Madrid","Borussia Dortmund","Napoli","Juventus","Bayer Leverkusen","Benfica","PSV Eindhoven"]
   };
   const BOOKS = [
-    ["williamhill","William Hill"],["paddypower","Paddy Power"],["skybet","Sky Bet"],
-    ["betfair_sb_uk","Betfair Sportsbook"],["ladbrokes_uk","Ladbrokes"],["coral","Coral"],
+    ["williamhill","William Hill"],["ladbrokes_uk","Ladbrokes"],["coral","Coral"],
     ["betfred","Betfred"],["unibet_uk","Unibet"],["betvictor","BetVictor"],
     ["betway","Betway"],["boylesports","BoyleSports"],["livescorebet","LiveScore Bet"]
   ];

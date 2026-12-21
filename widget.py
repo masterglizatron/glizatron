@@ -179,7 +179,7 @@ def build(bp, out_dir, by_league, fetched):
 
       <h2>Why embed this widget?</h2>
       <ul>
-        <li><b>Always current:</b> shows the highest decimal price across 20+ UK bookmakers and betting exchanges (commission adjusted), refreshed daily and hourly before kick-off.</li>
+        <li><b>Always current:</b> shows the highest decimal price across 15+ UK bookmakers and betting exchanges (commission adjusted), refreshed daily and hourly before kick-off.</li>
         <li><b>Zero setup:</b> no API keys, no scripts to maintain, and no third-party tracking cookies.</li>
         <li><b>Clean attribution:</b> please keep the small link back to Pitchside Odds intact so we can keep the widget free.</li>
       </ul>

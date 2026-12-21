@@ -22,13 +22,13 @@ TOURNAMENTS = [  # Permanent annual UK football tournament hubs published months
         slug="fa-cup-odds",
         name="FA Cup",
         title="FA Cup odds: compare UK bookmakers for every round & final",
-        desc="Compare FA Cup match odds from 20+ UK bookmakers and exchanges. Understand 90-minute vs to-qualify rules, check live UK bookmaker margins and value prices.",
+        desc="Compare FA Cup match odds from 15+ UK bookmakers and exchanges. Understand 90-minute vs to-qualify rules, check live UK bookmaker margins and value prices.",
         lead="The FA Cup produces some of the biggest price swings in English football, especially when Premier League clubs travel to lower-league grounds.",
         league_key=None,
         notes=(
             "Standard match-result (1X2) bets in the FA Cup settle on <b>90 minutes plus stoppage time</b> — "
             "extra time and penalties do not count unless you specifically bet on 'To Qualify' or 'To Lift the Trophy'. "
-            "Pitchside Odds compares live 90-minute match odds across 20+ UK bookmakers for the Premier League, Championship and top European leagues; "
+            "Pitchside Odds compares live 90-minute match odds across 15+ UK bookmakers for the Premier League, Championship and top European leagues; "
             "before placing any FA Cup bet, compare prices across at least three bookmakers because cup margins are often wider than league games."
         ),
         faq=[
@@ -65,7 +65,7 @@ TOURNAMENTS = [  # Permanent annual UK football tournament hubs published months
         slug="champions-league-knockout-odds",
         name="Champions League Knockout",
         title="Champions League knockout odds: live UK bookmaker comparison",
-        desc="Compare UEFA Champions League match odds from 20+ UK bookmakers and exchanges. Live prices for every upcoming Champions League fixture, plus two-legged tie rules.",
+        desc="Compare UEFA Champions League match odds from 15+ UK bookmakers and exchanges. Live prices for every upcoming Champions League fixture, plus two-legged tie rules.",
         lead="UEFA Champions League nights attract huge liquidity on UK betting exchanges, making margins some of the tightest in club football.",
         league_key="soccer_uefa_champs_league",
         notes=(
@@ -77,7 +77,7 @@ TOURNAMENTS = [  # Permanent annual UK football tournament hubs published months
             ("How do Champions League knockout match odds settle across two legs?",
              "Each leg is settled independently on its 90-minute score plus stoppage time. To bet on which club reaches the next round over both legs, use the 'To Qualify' market."),
             ("Why are Champions League margins tighter than domestic cup games?",
-             "Heavy global trading volume on exchanges like Betfair, Smarkets and Matchbook keeps prices sharp and forces UK bookmakers to trim their overrounds."),
+             "Heavy global trading volume on exchanges like Smarkets and Matchbook keeps prices sharp and forces UK bookmakers to trim their overrounds."),
             ("How often are Champions League odds updated here?",
              "Odds update daily and every hour in the three hours before kick-off when team news and starting XIs move prices most."),
         ],
@@ -86,7 +86,7 @@ TOURNAMENTS = [  # Permanent annual UK football tournament hubs published months
         slug="championship-playoffs-odds",
         name="Championship Play-Offs",
         title="Championship Play-Offs odds: EFL semi-finals & Wembley final prices",
-        desc="Compare EFL Championship and Play-Offs football odds across 20+ UK bookmakers. Live Championship match prices, margin comparisons and Wembley final betting rules.",
+        desc="Compare EFL Championship and Play-Offs football odds across 15+ UK bookmakers. Live Championship match prices, margin comparisons and Wembley final betting rules.",
         lead="The EFL Championship Play-Offs culminate at Wembley in football's highest-stakes promotion decider — and Championship markets often show wider price gaps between bookmakers than the Premier League.",
         league_key="soccer_efl_champ",
         notes=(
@@ -161,14 +161,14 @@ def write_daily_hubs(bp, out_dir, by_league, today):
         ("How often are today's football odds updated?",
          "Odds are refreshed daily and every hour in the three hours before kick-off when starting line-ups and late team news move prices most."),
         ("Which UK bookmaker has the best football odds today?",
-         "No single bookmaker is top price on every match. Tap any fixture to compare 20+ UK bookmakers and exchanges side by side, or check our live UK bookmaker margins table."),
+         "No single bookmaker is top price on every match. Tap any fixture to compare 15+ UK bookmakers and exchanges side by side, or check our live UK bookmaker margins table."),
     ]
     tod_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in tod_faq
     ]}, ensure_ascii=False).replace("</", "<\\/")
     tod_main = (
         f'<section class="mp-card"><h2>Today\'s matches ({len(tod_games)})</h2>{weekend.big_table(bp, tod_games)}'
-        f'<p class="muted botw-small" style="margin:8px 0 0">Tap any match to compare all 20+ UK bookmakers and commission-adjusted exchanges.</p></section>'
+        f'<p class="muted botw-small" style="margin:8px 0 0">Tap any match to compare all 15+ UK bookmakers and commission-adjusted exchanges.</p></section>'
     ) if tod_games else (
         '<section class="mp-card"><p style="margin:0">No upcoming matches remain to kick off today (match pages retire at kick-off because pre-match odds are out of date). '
         'See tomorrow\'s fixtures below or browse <a href="weekend-football-odds.html">this weekend\'s football odds</a>.</p></section>'
@@ -180,7 +180,7 @@ def write_daily_hubs(bp, out_dir, by_league, today):
     {bp.crumbs_ld([("Home", bp.SITE_URL), ("Today's football odds", tod_url)])}
     <script type="application/ld+json">{tod_ld}</script>
     <div class="mp-head"><div><h1>Today's football odds ({today.day} {today:%b %Y})</h1>
-      <div class="mp-meta">{tod_label} · best prices from 20+ UK bookmakers &amp; exchanges · updated hourly before kick-off</div></div>
+      <div class="mp-meta">{tod_label} · best prices from 15+ UK bookmakers &amp; exchanges · updated hourly before kick-off</div></div>
       <div class="mp-actions"><a class="go" href="./">Live odds board</a></div></div>
     {f'<section class="mp-card"><h2>Today\'s value prices</h2>{weekend.value_table(bp, tod_vals)}<p class="muted botw-small" style="margin:8px 0 0">Value means a price is above our fair estimate, never a tip that will win.</p></section>' if tod_vals else ''}
     {tod_main}
@@ -196,7 +196,7 @@ def write_daily_hubs(bp, out_dir, by_league, today):
     (out_dir / "todays-football-odds.html").write_text(
         bp.page(
             f"Today's football odds: best UK prices ({today.day} {today:%b %Y}) | {bp.SITE_NAME}",
-            f"Compare today's football odds across 20+ UK bookmakers and exchanges for {tod_label}. Best home, draw and away prices updated hourly before kick-off.",
+            f"Compare today's football odds across 15+ UK bookmakers and exchanges for {tod_label}. Best home, draw and away prices updated hourly before kick-off.",
             tod_url, tod_body, "./",
         ),
         encoding="utf-8",
@@ -235,7 +235,7 @@ def write_daily_hubs(bp, out_dir, by_league, today):
     {bp.crumbs_ld([("Home", bp.SITE_URL), ("Weekend football odds", wk_url)])}
     <script type="application/ld+json">{wk_ld}</script>
     <div class="mp-head"><div><h1>Weekend football odds</h1>
-      <div class="mp-meta">{wk_dates} · {len(wk_games)} upcoming matches · best prices from 20+ UK bookmakers &amp; exchanges</div></div>
+      <div class="mp-meta">{wk_dates} · {len(wk_games)} upcoming matches · best prices from 15+ UK bookmakers &amp; exchanges</div></div>
       <div class="mp-actions"><a class="go" href="best-bets.html">Best bets &amp; acca compare</a></div></div>
     {wk_tables or '<section class="mp-card"><p style="margin:0">No Friday–Sunday fixtures are priced yet — check <a href="matches.html">all upcoming matches</a> or <a href="todays-football-odds.html">today\'s football odds</a>.</p></section>'}
     <section class="mp-card"><h2>Weekend tools</h2>
@@ -249,7 +249,7 @@ def write_daily_hubs(bp, out_dir, by_league, today):
     (out_dir / "weekend-football-odds.html").write_text(
         bp.page(
             f"Weekend football odds: best UK prices ({start.day}–{last_d.day} {last_d:%b}) | {bp.SITE_NAME}",
-            f"Compare weekend football odds ({wk_dates}) across 20+ UK bookmakers for {len(wk_games)} Premier League, Championship and European matches.",
+            f"Compare weekend football odds ({wk_dates}) across 15+ UK bookmakers for {len(wk_games)} Premier League, Championship and European matches.",
             wk_url, wk_body, "./",
         ),
         encoding="utf-8",
@@ -280,7 +280,7 @@ def write_tournament(bp, out_dir, t, by_key):
     {bp.crumbs_ld([("Home", bp.SITE_URL), (f"{t['name']} odds", url)])}
     <script type="application/ld+json">{faq_ld}</script>
     <div class="mp-head"><div><h1>{bp.esc(t["name"])} football odds</h1>
-      <div class="mp-meta">Compare 20+ UK bookmakers &amp; exchanges · updated daily and hourly on matchdays</div></div>
+      <div class="mp-meta">Compare 15+ UK bookmakers &amp; exchanges · updated daily and hourly on matchdays</div></div>
       <div class="mp-actions"><button class="share-btn" data-share data-title="{bp.esc(t['name'])} football odds">Share</button></div></div>
     <section class="mp-card"><p style="margin:0">{bp.esc(t["lead"])}</p><p style="margin:10px 0 0">{t["notes"]}</p></section>
     {table_sec}
@@ -321,7 +321,7 @@ def write_page(bp, out_dir, slug, name, day, blurb, games, today, nxt):
         tables.append(f'<section class="mp-card"><h2>{bp.esc(lname)} on {bp.esc(name)}</h2>{weekend.big_table(bp, rows)}'
                       f'<p class="muted botw-small" style="margin:8px 0 0">Tap a match for every bookmaker\'s price and a button through to each one.</p></section>')
     count = len(games)
-    lead = (f"{blurb} We compare {bp.esc(name)} odds from 20+ UK bookmakers and exchanges for all {count} matches "
+    lead = (f"{blurb} We compare {bp.esc(name)} odds from 15+ UK bookmakers and exchanges for all {count} matches "
             f"on {nice}, so you can see the best price for every result in one place.") if count else blurb
     faq = [
         (f"When are the {name} {year} football matches?",
@@ -329,7 +329,7 @@ def write_page(bp, out_dir, slug, name, day, blurb, games, today, nxt):
                                          f"{bp.uk_time(games[0][1]['kickoff']):%H:%M} UK time." if count else
                                          "Kick-off times appear here once bookmakers price the matches.")),
         (f"Where can I find the best {name} odds?",
-         f"This page shows the best price from 20+ UK bookmakers and exchanges for every {name} match, updated daily "
+         f"This page shows the best price from 15+ UK bookmakers and exchanges for every {name} match, updated daily "
          "and hourly on matchdays. Prices move quickly, so check the price on the bookmaker's site before you bet."),
         (f"What is a value bet on {name}?",
          "A value bet is a price that's higher than our estimate of the fair price, worked out from the betting "
@@ -341,7 +341,7 @@ def write_page(bp, out_dir, slug, name, day, blurb, games, today, nxt):
     {bp.crumbs_ld([("Home", bp.SITE_URL), (f"{name} odds", url)])}
     <script type="application/ld+json">{faq_ld}</script>
     <div class="mp-head"><div><h1>{bp.esc(name)} football odds {year}</h1>
-      <div class="mp-meta">{nice} · {count} matches · best prices from 20+ UK bookmakers · updated hourly before kick-off</div></div>
+      <div class="mp-meta">{nice} · {count} matches · best prices from 15+ UK bookmakers · updated hourly before kick-off</div></div>
       <div class="mp-actions"><button class="share-btn" data-share data-title="{bp.esc(name)} football odds {year}">Share</button></div></div>
     {status}
     {f'<section class="mp-card"><p style="margin:0">{lead}</p></section>' if count and not past else ''}
@@ -353,7 +353,7 @@ def write_page(bp, out_dir, slug, name, day, blurb, games, today, nxt):
     </section>
     <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Holiday football is fun to bet on, but set a budget before the day and stick to it. Never chase losses. Free, confidential help 24/7: 0808 8020 133. <a href="responsible-gambling.html">More help and tools</a>.</p></section>"""
     title = f"{name} football odds {year}: best prices for every match | {bp.SITE_NAME}"
-    desc = (f"{name} {year} football odds: the best price for all {count} matches ({', '.join(leagues)}) from 20+ UK bookmakers, plus value bets. Updated hourly."
-            if count else f"{name} {year} football odds from 20+ UK bookmakers: best prices for every match, plus value bets.")
+    desc = (f"{name} {year} football odds: the best price for all {count} matches ({', '.join(leagues)}) from 15+ UK bookmakers, plus value bets. Updated hourly."
+            if count else f"{name} {year} football odds from 15+ UK bookmakers: best prices for every match, plus value bets.")
     og = games[0][1].get("og") if games else None
     (out_dir / f"{slug}.html").write_text(bp.page(title, desc, url, body, "./", og), encoding="utf-8")

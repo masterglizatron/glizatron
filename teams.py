@@ -65,7 +65,7 @@ def team_page(bp, name, info, games, fetched):
             (f"What chance do bookmakers give {name} to win?",
              f"Once bookmakers' profit margins are removed, the market gives {name} roughly {bp.a_an(bp.pct(fair, 0))} chance of winning their next match. Prices move quickly as team news breaks."),
             (f"How can I get the best odds on {name}?",
-             f"Compare all 20+ UK bookmakers and commission-adjusted exchanges on this page before betting, or check our live UK bookmaker margins table to see which bookmakers currently pay out the most."),
+             f"Compare all 15+ UK bookmakers and commission-adjusted exchanges on this page before betting, or check our live UK bookmaker margins table to see which bookmakers currently pay out the most."),
         ]
     else:
         lead = (f"There are no {bp.esc(name)} matches with odds right now. Bookmakers usually price matches a week or two "

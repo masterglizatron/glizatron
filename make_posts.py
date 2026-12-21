@@ -119,7 +119,7 @@ def main():
         ("Guide: Bet builders", "Why same-game bet builders don't simply multiply odds — and why their margins are usually much steeper than match odds:", "guides/bet-builders.html"),
         ("Guide: Lay betting", "How lay betting works on UK exchanges, how liability grows at bigger odds, and how commission affects returns:", "guides/lay-betting.html"),
         ("Calculator: Each-way", "Short-priced each-way picks can lose money even when they place.\nCheck win and place returns for any terms with our free calculator:", "calculators/each-way-calculator.html"),
-        ("Calculator: Free bet lay", "Working out a qualifying bet or free bet lay stake on Smarkets, Matchbook or Betfair?\nFree SNR/SR lay calculator (commission included):", "calculators/free-bet-calculator.html"),
+        ("Calculator: Free bet lay", "Working out a qualifying bet or free bet lay stake on Smarkets or Matchbook?\nFree SNR/SR lay calculator (commission included):", "calculators/free-bet-calculator.html"),
         ("Guide: Asian handicap", "Asian handicap -0.75 explained in one table: what you get back for a 1-goal win, a draw and a loss:", "guides/asian-handicap.html"),
     ]
     label, blurb, rel_url = evergreen[now.isocalendar()[1] % len(evergreen)]

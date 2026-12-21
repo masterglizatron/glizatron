@@ -92,6 +92,8 @@ THRESHOLD = cfg_num("valueThreshold", 0.03)
 LEAGUES = [dict(key=k, name=n, color=c) for k, n, c in
            re.findall(r'\{\s*key:\s*"([^"]+)",\s*name:\s*"([^"]+)",\s*color:\s*"([^"]+)"', CONFIG)]
 COMMISSION = {k: float(v) for k, v in cfg_block("exchangeCommission").items()}
+_ex = re.search(r'excludedBookmakers:\s*\[(.*?)\]', CONFIG, re.S)
+EXCLUDED = set(re.findall(r'"([^"]+)"', _ex.group(1))) if _ex else set()
 BOOK_NAMES = cfg_block("bookmakerNames")
 AFFILIATE = {k: v for k, v in cfg_block("affiliateLinks").items() if v}
 BOOK_SITES = {k: v for k, v in cfg_block("bookmakerSites").items() if v}
@@ -171,6 +173,7 @@ def who(best):
 
 # ---------------- maths (mirrors analyse() in app.js) ----------------
 def analyse(ev):
+    ev["bookmakers"] = [b for b in ev.get("bookmakers", []) if b.get("key") not in EXCLUDED]
     names = [ev["home_team"], "Draw", ev["away_team"]]
     books = []
     for b in ev.get("bookmakers", []):
@@ -590,7 +593,7 @@ def main():
     manifest = {
         "name": SITE_NAME,
         "short_name": "Pitchside",
-        "description": "Compare UK football odds from 20+ bookmakers and betting exchanges. Free, no sign-up.",
+        "description": "Compare UK football odds from 15+ bookmakers and betting exchanges. Free, no sign-up.",
         "start_url": "./",
         "scope": "./",
         "display": "standalone",

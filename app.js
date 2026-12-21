@@ -75,6 +75,8 @@
 
   // Remember the first price we saw for each selection, to show odds movement.
   function withOpens(key, events) {
+    const EXCL = new Set(CFG.excludedBookmakers || []);
+    for (const ev of events) ev.bookmakers = (ev.bookmakers || []).filter(b => !EXCL.has(b.key));
     const seen = LS.get("open_" + key, {}), next = {};
     for (const ev of events) for (const b of ev.bookmakers || []) for (const m of b.markets || []) for (const o of m.outcomes || []) {
       const k = `${ev.id}|${b.key}|${m.key}|${o.name}`;

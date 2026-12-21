@@ -348,10 +348,10 @@ def build(bp, out_dir, by_league, fetched):
         top = hero(bp, kind, lg, a, i, fetched, locked, provisional=label == "this weekend" and not locked)
         b = a["best"][i]
         desc = (f"Bet of the Weekend: {sel_name(a, i)} at {b['price']:.2f} ({a['names'][0]} v {a['names'][2]}). "
-                f"Plus every value price and the best odds for the biggest matches {title_when}, from 20+ UK bookmakers.")
+                f"Plus every value price and the best odds for the biggest matches {title_when}, from 15+ UK bookmakers.")
     else:
         top = f'<section class="mp-card"><p style="margin:0">No matches have odds for {title_when} yet. Bookmakers usually price weekend matches by Tuesday: check back then.</p></section>'
-        desc = f"The best bets and best odds {title_when} from 20+ UK bookmakers, updated hourly before kick-off."
+        desc = f"The best bets and best odds {title_when} from 15+ UK bookmakers, updated hourly before kick-off."
     others = [r for r in values if not (choice and r[1] is choice[2] and r[2] == choice[3])][:10]
     body = f"""    <p class="crumbs"><a href="./">Home</a> › Best bets</p>
     {bp.crumbs_ld([("Home", bp.SITE_URL), ("Best bets", url)])}

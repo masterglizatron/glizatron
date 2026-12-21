@@ -61,14 +61,19 @@ window.ODDS_CONFIG = {
   // Betting exchanges charge commission on winnings, so their prices are reduced by it
   // before comparing. Standard UK rates; change them if the exchanges change theirs.
   exchangeCommission: {
-    betfair_ex_uk: 0.05,   // Betfair Exchange
     smarkets: 0.02,
     matchbook: 0.02
   },
 
+  // Bookmakers left off the site completely because they have no UK affiliate programme
+  // open to new partners (checked 21 Dec 2026): Betfair closed its UK/IE programme on
+  // 1 July 2025, Sky Bet has been invite-only since 2017, Paddy Power's partner site is
+  // parked, and Casumo's programme is casino-only. Their prices are dropped when odds are
+  // fetched, when pages are built and in the browser. Remove a key to show it again.
+  excludedBookmakers: ["betfair_ex_uk", "betfair_sb_uk", "paddypower", "skybet", "casumo"],
+
   // Clearer names for bookmakers whose feed name is confusing.
   bookmakerNames: {
-    betfair_ex_uk: "Betfair Exchange",
     betano_uk: "Betano",
     unibet_uk: "Unibet",
     betfred_uk: "Betfred",
@@ -79,10 +84,6 @@ window.ODDS_CONFIG = {
   // Bookmakers with an empty link get no "Bet" button.
   affiliateLinks: {
     williamhill: "",
-    paddypower: "",
-    skybet: "",
-    betfair_sb_uk: "",
-    betfair_ex_uk: "",
     ladbrokes_uk: "",
     coral: "",
     betfred_uk: "",
@@ -94,7 +95,6 @@ window.ODDS_CONFIG = {
     betano_uk: "",
     sport888: "",
     leovegas: "",
-    casumo: "",
     grosvenor: "",
     virginbet: "",
     smarkets: "",
@@ -105,10 +105,6 @@ window.ODDS_CONFIG = {
   // direct bet-slip link for that bookmaker: its football page. Plain links, not affiliate.
   bookmakerSites: {
     williamhill: "https://sports.williamhill.com/betting/en-gb/football",
-    paddypower: "https://www.paddypower.com/football",
-    skybet: "https://skybet.com/football",
-    betfair_sb_uk: "https://www.betfair.com/sport/football",
-    betfair_ex_uk: "https://www.betfair.com/exchange/plus/football",
     betway: "https://betway.com/gb/en/sports/cat/soccer",
     coral: "https://www.coral.co.uk/en/sports/sport/football",
     ladbrokes_uk: "https://www.ladbrokes.com/en/sports/sport/football",
@@ -116,7 +112,6 @@ window.ODDS_CONFIG = {
     livescorebet: "https://www.livescorebet.com/uk/sports/football/",
     sport888: "https://www.888sport.com/football/",
     leovegas: "https://www.leovegas.co.uk/",
-    casumo: "https://www.casumo.com/en-gb/sports/",
     grosvenor: "https://www.grosvenorcasinos.com/sport",
     virginbet: "https://www.virginbet.com/sport/football/",
     smarkets: "https://smarkets.com/sport/football",
