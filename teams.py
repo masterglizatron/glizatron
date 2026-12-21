@@ -58,7 +58,13 @@ def team_page(bp, name, info, games, fetched):
       </section>"""
         desc = (f"Compare {name} odds from UK bookmakers. Next match: {a['names'][0]} v {a['names'][2]}, "
                 f"{bp.when(a['kickoff'], True)}. Best price for {name} to win: {b['price']:.2f}. Updated daily and before kick-off.")
+        k = bp.uk_time(a["kickoff"])
+        desc = (f"{name} next match: {a['names'][0]} vs {a['names'][2]}, {k:%a} {k.day} {k:%b} at {k:%H:%M} UK time. "
+                f"Best odds for {name} to win: {b['price']:.2f}, compared across 15+ UK bookmakers. Updated hourly before kick-off.")
         faq = [
+            (f"When is {name}'s next match?",
+             f"{name}'s next match is {a['names'][0]} vs {a['names'][2]} in the {league['name']}, kicking off at "
+             f"{k:%H:%M} UK time on {k:%A} {k.day} {k:%B} {k.year}."),
             (f"What are {name}'s next match odds?",
              f"{name} play {opp} {'at home' if side == 0 else 'away'} in the {league['name']} on {bp.when(a['kickoff'], True)} UK time. "
              f"The best UK price for {name} to win is currently {b['price']:.2f} ({bp.frac(b['price'])}) with {bp.who(b)}."),
@@ -98,7 +104,7 @@ def team_page(bp, name, info, games, fetched):
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Odds show what bookmakers think, not what will happen. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
     </div>"""
-    return bp.page(f"{name} odds: best prices for their next matches | {bp.SITE_NAME}", desc, url, body, "../")
+    return bp.page(f"{name} next match: fixtures, kick-off time and odds | {bp.SITE_NAME}", desc, url, body, "../")
 
 
 def index_page(bp, registry, upcoming):
