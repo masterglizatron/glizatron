@@ -352,8 +352,8 @@ def write_page(bp, out_dir, slug, name, day, blurb, games, today, nxt):
       {''.join(f'<h3 style="margin:14px 0 4px;font-size:16px">{bp.esc(q)}</h3><p style="margin:0">{bp.esc(a)}</p>' for q, a in faq)}
     </section>
     <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Holiday football is fun to bet on, but set a budget before the day and stick to it. Never chase losses. Free, confidential help 24/7: 0808 8020 133. <a href="responsible-gambling.html">More help and tools</a>.</p></section>"""
-    title = f"{name} football odds {year}: best prices for every match | {bp.SITE_NAME}"
-    desc = (f"{name} {year} football odds: the best price for all {count} matches ({', '.join(leagues)}) from 15+ UK bookmakers, plus value bets. Updated hourly."
+    title = f"{name} football fixtures and odds {year}: kick-off times and best prices | {bp.SITE_NAME}"
+    desc = (f"{name} {year} football fixtures with kick-off times and the best odds for all {count} matches ({', '.join(leagues)}) from 15+ UK bookmakers, plus value bets. Updated hourly."
             if count else f"{name} {year} football odds from 15+ UK bookmakers: best prices for every match, plus value bets.")
     og = games[0][1].get("og") if games else None
     (out_dir / f"{slug}.html").write_text(bp.page(title, desc, url, body, "./", og), encoding="utf-8")

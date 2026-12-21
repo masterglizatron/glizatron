@@ -361,11 +361,38 @@ def match_page(a, league, fetched, others):
     more = "".join(f'<li><a href="{o["slug"]}.html"><span>{esc(o["names"][0])} v {esc(o["names"][2])}</span>'
                    f'<small>{when(o["kickoff"])}</small></a></li>' for o in others[:12])
     bh, bd, ba = a["best"]
-    title = f"{home} v {away} odds and preview | {SITE_NAME}"
-    desc = (f"Compare {home} v {away} odds from {len(a['books'])} UK bookmakers. Best prices: {home} {bh['price']:.2f}, "
-            f"draw {bd['price']:.2f}, {away} {ba['price']:.2f}. Kick-off {when(a['kickoff'], True)} UK time.")
+    k = uk_time(a["kickoff"])
+    title = f"{home} vs {away} odds, kick-off time and best prices | {SITE_NAME}"
+    desc = (f"{home} vs {away}: kick-off {when(a['kickoff'], True)} UK time. Best odds from {len(a['books'])} UK bookmakers: "
+            f"{home} {bh['price']:.2f}, draw {bd['price']:.2f}, {away} {ba['price']:.2f}.")
+    fh, fd, fa = (b["fair"] for b in a["best"])
+    fav_i = 0 if fh >= fa else 2
+    fav_line = (f"{a['names'][fav_i]} are the favourites: once bookmakers' margins are removed, the market gives them "
+                f"{a_an(pct(a['best'][fav_i]['fair'], 0))} chance of winning, against {pct(a['best'][2 - fav_i]['fair'], 0)} "
+                f"for {a['names'][2 - fav_i]} and {pct(fd, 0)} for the draw.")
+    faq = [
+        (f"What time is {home} vs {away}?",
+         f"{home} vs {away} kicks off at {k:%H:%M} UK time on {k:%A} {k.day} {k:%B} {k.year}, in the {league['name']}."),
+        (f"What are the best odds for {home} vs {away}?",
+         f"Right now the best prices are {home} {bh['price']:.2f} ({frac(bh['price'])}) with {who(bh)}, the draw "
+         f"{bd['price']:.2f} ({frac(bd['price'])}) with {who(bd)}, and {away} {ba['price']:.2f} ({frac(ba['price'])}) with "
+         f"{who(ba)}. Odds were checked {when(fetched)} UK time and change quickly, so check the price before you bet."),
+        (f"Who is the favourite in {home} vs {away}?", fav_line),
+    ]
+    faq_html = "".join(f'<h3 style="margin:14px 0 4px;font-size:16px">{esc(q)}</h3><p style="margin:0">{esc(ans)}</p>'
+                       for q, ans in faq)
+    ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+              {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": ans}} for q, ans in faq]},
+          {"@context": "https://schema.org", "@type": "SportsEvent", "name": f"{home} vs {away}",
+           "description": f"{league['name']} match", "sport": "Football", "startDate": ev["commence_time"],
+           "eventStatus": "https://schema.org/EventScheduled", "url": url,
+           "homeTeam": {"@type": "SportsTeam", "name": home}, "awayTeam": {"@type": "SportsTeam", "name": away},
+           "competitor": [{"@type": "SportsTeam", "name": home}, {"@type": "SportsTeam", "name": away}]}]
+    ld_html = "".join('<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+                      + "</script>" for d in ld)
     body = f"""    <p class="crumbs"><a href="../">Home</a> › <a href="../league/{league_slug(league)}.html">{esc(league['name'])}</a> › {esc(home)} v {esc(away)}</p>
     {crumbs_ld([("Home", SITE_URL), (league['name'], f"{SITE_URL}league/{league_slug(league)}.html"), (f"{home} v {away}", url)])}
+    {ld_html}
     <div style="--lc:{esc(league['color'])}">
       <div class="mp-head">
         <div>
@@ -393,6 +420,7 @@ def match_page(a, league, fetched, others):
       </section>
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       {f'<section class="mp-card"><p style="margin:0">Team odds: <a href="../team/{slug(home)}.html">{esc(home)} odds</a> · <a href="../team/{slug(away)}.html">{esc(away)} odds</a> · <a href="../calculators/acca-calculator.html">Acca calculator</a> · <a href="../bookmaker-margins.html">Bookmaker margins</a></p></section>' if teams else ''}
+      <section class="mp-card"><h2>{esc(home)} vs {esc(away)}: questions</h2>{faq_html}</section>
       <section class="nl-box" data-newsletter></section>
       {f'<section class="mp-card"><h2>More {esc(league["name"])} odds</h2><ul class="mp-list">{more}</ul></section>' if more else ''}
       <section class="mp-card">
@@ -459,9 +487,9 @@ def league_page(league, items, fetched):
       <section class="mp-card offers-sec" data-offers-wrap hidden><h2>Sign-up offers</h2><p class="muted" style="margin:0 0 10px">New-customer offers from bookmakers we work with. Check the full terms before you sign up.</p><div class="offers-grid" data-offers="3"></div><p style="margin:10px 0 0"><a href="../offers.html">See all offers</a></p></section>
       <section class="mp-card"><p style="margin:0"><b>18+. Please gamble responsibly.</b> Value prices are estimates, not tips. Free, confidential help is available 24/7 on 0808 8020 133. <a href="../responsible-gambling.html">More help and tools</a>.</p></section>
     </div>"""
-    desc = (f"Compare {name} odds from UK bookmakers: the best price on every result for the next {len(items)} matches, "
-            f"plus value bets. Updated daily and hourly before kick-off.") if items else f"Compare {name} odds from UK bookmakers. Updated daily."
-    return page(f"{name} odds: best prices for every match | {SITE_NAME}", desc,
+    desc = (f"{name} fixtures and odds: kick-off times and the best price from UK bookmakers on every result for the next "
+            f"{len(items)} matches, plus value bets. Updated daily and hourly before kick-off.") if items else f"Compare {name} odds from UK bookmakers. Updated daily."
+    return page(f"{name} odds and fixtures: best prices for every match | {SITE_NAME}", desc,
                 f"{SITE_URL}league/{league_slug(league)}.html", body, "../")
 
 
