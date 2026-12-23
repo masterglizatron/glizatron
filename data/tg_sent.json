@@ -1,7 +1,10 @@
 {
  "keys": [
   "botw:2026-12-18",
-  "res:2026-12-18"
+  "res:2026-12-18",
+  "val:augsburg-v-borussia-monchengladbach-2027-01-12:2"
  ],
- "daily": {}
+ "daily": {
+  "2026-12-23": 1
+ }
 }
