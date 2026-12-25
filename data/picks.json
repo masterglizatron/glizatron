@@ -21,6 +21,26 @@
    "result": "lost",
    "checked": 1797785978,
    "score": "2-2"
+  },
+  {
+   "weekend": "2026-12-25",
+   "locked": "2026-12-25T08:17+00:00",
+   "kind": "gap",
+   "event_id": "4ef09d78018f0bcc1c0d7365760e00a8",
+   "sport": "soccer_efl_champ",
+   "league": "Championship",
+   "color": "#4fa3ff",
+   "home": "Sheffield United",
+   "away": "Middlesbrough",
+   "kickoff": "2026-12-26T12:30:00Z",
+   "sel": 0,
+   "selection": "Sheffield United to win",
+   "price": 3.4,
+   "book": "Matchbook",
+   "fair": 0.2934,
+   "edge": -0.0023,
+   "books": 15,
+   "result": null
   }
  ]
 }
