@@ -7,11 +7,14 @@
   "arb:espanyol-v-barcelona-2027-01-02",
   "val:1-fc-koln-v-borussia-dortmund-2027-01-12:0",
   "res:2026-12-25",
-  "val:southampton-v-cardiff-city-2027-01-01:2"
+  "val:southampton-v-cardiff-city-2027-01-01:2",
+  "val:birmingham-city-v-portsmouth-2027-01-01:2",
+  "val:swansea-city-v-charlton-athletic-2027-01-01:2"
  ],
  "daily": {
   "2026-12-23": 1,
   "2026-12-25": 2,
-  "2026-12-27": 1
+  "2026-12-27": 1,
+  "2026-12-29": 2
  }
 }
