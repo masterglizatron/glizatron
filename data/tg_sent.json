@@ -9,12 +9,15 @@
   "res:2026-12-25",
   "val:southampton-v-cardiff-city-2027-01-01:2",
   "val:birmingham-city-v-portsmouth-2027-01-01:2",
-  "val:swansea-city-v-charlton-athletic-2027-01-01:2"
+  "val:swansea-city-v-charlton-athletic-2027-01-01:2",
+  "val:sporting-lisbon-v-barcelona-2027-01-20:0",
+  "val:viking-fk-v-psv-eindhoven-2027-01-20:2"
  ],
  "daily": {
   "2026-12-23": 1,
   "2026-12-25": 2,
   "2026-12-27": 1,
-  "2026-12-29": 2
+  "2026-12-29": 2,
+  "2026-12-31": 2
  }
 }
