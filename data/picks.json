@@ -43,6 +43,26 @@
    "result": "won",
    "checked": 1798299599,
    "score": "1-0"
+  },
+  {
+   "weekend": "2027-01-01",
+   "locked": "2027-01-01T08:55+00:00",
+   "kind": "value",
+   "event_id": "463e4b62d1ce56e5db8c960ad4543782",
+   "sport": "soccer_epl",
+   "league": "Premier League",
+   "color": "#b06bff",
+   "home": "Brighton and Hove Albion",
+   "away": "Manchester United",
+   "kickoff": "2027-01-02T12:30:00Z",
+   "sel": 2,
+   "selection": "Manchester United to win",
+   "price": 4.3,
+   "book": "Grosvenor",
+   "fair": 0.2395,
+   "edge": 0.0301,
+   "books": 16,
+   "result": null
   }
  ]
 }
